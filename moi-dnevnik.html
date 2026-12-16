@@ -806,6 +806,7 @@ textarea.input.story-area{min-height:220px;}
   .grid-2{grid-template-columns:1fr;}
 }
 @media (max-width: 900px){
+  .app{z-index:auto;} /* Меню должно быть выше затемнения на телефоне. */
   .mobile-bar{display:flex;}
   .sidebar{
     position:fixed; left:0; top:0; bottom:0;
