@@ -1053,6 +1053,7 @@ body:before,body:after{opacity:.25}.sidebar{background:rgba(239,249,249,.91)}.ma
 #page-love #coupleQuestions .feature-item{min-width:0}
 #page-love .love-center>.feature-list{margin-top:0}
 
+.cloud-diagnostic{margin-top:18px;padding:15px;border:1px solid #d6e9ec;border-radius:14px;background:#f1fafb;text-align:left;font-size:14px;line-height:1.5}.cloud-diagnostic ul{padding-left:22px}.cloud-diagnostic p{margin:8px 0}
 </style>
 </head>
 <body>
@@ -1068,7 +1069,7 @@ body:before,body:after{opacity:.25}.sidebar{background:rgba(239,249,249,.91)}.ma
   </div>
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-<div id="cloudGate" class="cloud-gate"><div class="cloud-panel"><div class="cloud-icon">✿</div><h1>Спрятанный дневник</h1><p>Войди через Google, чтобы открыть свои записи на телефоне и компьютере.</p><p id="cloudMessage" role="status">Подключаемся к облаку…</p><button id="cloudLogin" type="button" class="btn btn-primary" disabled>Войти через Google</button><button id="cloudReload" type="button" class="btn hidden" onclick="location.reload()">Попробовать снова</button><button id="cloudCopy" type="button" class="btn btn-ghost">Скачать записи с этого устройства</button><p class="cloud-note">Доступ открыт только настроенному Google-аккаунту. Для первого входа и синхронизации нужен интернет.</p></div></div>
+<div id="cloudGate" class="cloud-gate"><div class="cloud-panel"><div class="cloud-icon">✿</div><h1>Спрятанный дневник</h1><p>Войди через Google, чтобы открыть свои записи на телефоне и компьютере.</p><p id="cloudMessage" role="status">Подключаемся к облаку…</p><button id="cloudLogin" type="button" class="btn btn-primary" disabled>Войти через Google</button><button id="cloudReload" type="button" class="btn hidden" onclick="location.reload()">Попробовать снова</button><button id="cloudCopy" type="button" class="btn btn-ghost">Скачать записи с этого устройства</button><div id="cloudDiagnostic" class="cloud-diagnostic hidden"><strong>Что нужно проверить</strong><p id="cloudDiagnosticTotal"></p><ul id="cloudDiagnosticList"></ul><p>Здесь показаны только разделы и количество, без текста записей. Ничего не изменено. Сохрани обе резервные копии и обратись за помощью.</p></div><p class="cloud-note">Доступ открыт только настроенному Google-аккаунту. Для первого входа и синхронизации нужен интернет.</p></div></div>
   <div class="app">
     <aside class="sidebar" id="sidebar">
       <div class="brand">
@@ -3342,6 +3343,9 @@ body:before,body:after{opacity:.25}.sidebar{background:rgba(239,249,249,.91)}.ma
     const queued=await dbGetAll('syncQueue'), qmap=new Map(queued.map(x=>[x.id,x]));
     const locals=new Map();for(const store of syncStores){for(const value of await dbGetAll(store)){const key=value[syncKeys[store]];if(key!==undefined)locals.set(sId(store,key),{store,key:String(key),value});}}
     const metaRows=await dbGetAll('syncMeta'), metas=new Map(metaRows.map(x=>[x.id,x]));
+    // Read-only diagnostic: detect all outbox version mismatches before changing any local record.
+    const mismatches=queued.filter(item=>(remote.get(item.id)?.rev||null)!==item.baseRev);
+    if(mismatches.length){const e=new Error('Есть разные версии записей. Отправка остановлена, чтобы ничего не перезаписать.');e.conflictSummary=mismatches.map(x=>({store:x.store,key:x.key,deleted:!!x.deleted}));throw e;}
     const ids=new Set([...remote.keys(),...locals.keys()]);
     for(const id of ids){const server=remote.get(id), local=locals.get(id), pending=qmap.get(id), meta=metas.get(id);
       if(pending){if((server?.rev||null)!==pending.baseRev)throw new Error('Есть разные изменения на двух устройствах. Записи сохранены на каждом устройстве; нужна помощь с объединением.');continue;}
@@ -3372,6 +3376,34 @@ body:before,body:after{opacity:.25}.sidebar{background:rgba(239,249,249,.91)}.ma
     finally{syncRunning=false;}
   }
   function scheduleCloud(){if(!syncStarted)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>flushCloud(false),900);}
+  function describeConflictCategory(row){
+    const k=String(row.key||''),t=row.store;
+    if(t==='entries')return 'Записи дневника';
+    if(t==='qAnswers')return 'Ответы на вопросы дня';
+    if(t==='events')return 'Календарь и важные даты';
+    if(t==='finance'||t==='meta')return 'Финансы';
+    if(t==='tasks')return 'Дела';
+    if(t==='about'){
+      if(k.startsWith('profile_'))return 'Анкета «Обо мне»';
+      if(k.startsWith('exercise_'))return 'Отметки фитнеса';
+      if(k.startsWith('year_')||k.startsWith('color_day_')||k.startsWith('tracker_'))return 'Трекеры и цвета';
+      if(k.startsWith('mood_')||k.startsWith('wellbeing_'))return 'Записи о самочувствии';
+      if(k.startsWith('love_')||k.startsWith('couple_'))return 'Страница «Моя любовь»';
+      if(k.startsWith('life_'))return 'Альбом «Моя жизнь»';
+      if(k.startsWith('creative_'))return 'Творчество';
+      if(k.startsWith('wish_'))return 'Вишлист';
+      if(k.startsWith('goal_')||k.startsWith('monthly_fund_'))return 'Накопления и распределение';
+      if(k.startsWith('hidden_wins'))return 'Достижения';
+      return 'Другие записи анкеты';
+    }
+    return 'Другие данные';
+  }
+  function showSafeConflictSummary(rows){
+    const box=$('cloudDiagnostic'),list=$('cloudDiagnosticList'),counts=new Map();
+    for(const row of rows){const title=describeConflictCategory(row);counts.set(title,(counts.get(title)||0)+1);}
+    list.replaceChildren();for(const [title,count] of counts){const li=document.createElement('li');li.textContent=title+' — '+count;list.appendChild(li);}
+    $('cloudDiagnosticTotal').textContent='Найдено записей с разными версиями: '+rows.length+'.';box.classList.remove('hidden');
+  }
   async function downloadLocalCopy(){
     try{const data={};for(const store of syncStores)data[store]=await dbGetAll(store);const payload={format:'hidden-diary-backup-v1',app:'Спрятанный дневник',exportedAt:new Date().toISOString(),data};const url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='moy-dnevnik-rezervnaya-kopiya.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}catch(e){syncInfo('Не получилось сохранить копию. Не очищай данные браузера и обратись за помощью.');}
   }
@@ -3397,7 +3429,7 @@ body:before,body:after{opacity:.25}.sidebar{background:rgba(239,249,249,.91)}.ma
       if(!user){if(syncStarted){$('cloudGate').classList.remove('hidden');setCloudStatus('Нужно снова войти');}syncInfo('Войди в тот же Google-аккаунт, который подключила к дневнику.');$('cloudLogin').disabled=false;return;}
       if(active)return;active=true;fuser=user;$('cloudLogin').disabled=true;
       try{await reconcileCloud();syncStarted=true;syncBooting=false;$('cloudGate').classList.add('hidden');listenForRemoteChanges();resolve();}
-      catch(e){console.error('sync initial',e);fuser=null;active=false;await auth.signOut(fauth).catch(()=>{});syncInfo(((e.code==='permission-denied'||e.code==='auth/unauthorized-domain')?'Нет доступа: проверь, что входишь в нужный Google-аккаунт и адрес дневника разрешён в Firebase.':(e.message||'Не получилось подключиться.'))+' Попробуй ещё раз. Если проблема повторяется, не удаляй записи и обратись за помощью.');$('cloudLogin').disabled=false;}
+      catch(e){console.error('sync initial',e);if(e.conflictSummary)showSafeConflictSummary(e.conflictSummary);fuser=null;active=false;await auth.signOut(fauth).catch(()=>{});syncInfo(((e.code==='permission-denied'||e.code==='auth/unauthorized-domain')?'Нет доступа: проверь, что входишь в нужный Google-аккаунт и адрес дневника разрешён в Firebase.':(e.message||'Не получилось подключиться.'))+' Попробуй ещё раз. Если проблема повторяется, не удаляй записи и обратись за помощью.');$('cloudLogin').disabled=false;}
     },reject);});
   }
   window.addEventListener('online',()=>{if(syncStarted&&!syncBlocked)scheduleCloud();});
