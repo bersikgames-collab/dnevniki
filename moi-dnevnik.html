@@ -1054,6 +1054,8 @@ body:before,body:after{opacity:.25}.sidebar{background:rgba(239,249,249,.91)}.ma
 #page-love .love-center>.feature-list{margin-top:0}
 
 .cloud-diagnostic{margin-top:18px;padding:15px;border:1px solid #d6e9ec;border-radius:14px;background:#f1fafb;text-align:left;font-size:14px;line-height:1.5}.cloud-diagnostic ul{padding-left:22px}.cloud-diagnostic p{margin:8px 0}
+.cloud-gate{display:block}.cloud-panel{width:100%;max-width:460px;min-width:0;margin:0 auto;overflow-wrap:anywhere}.cloud-panel button{max-width:100%;white-space:normal;text-align:center}.conflict-versions{grid-template-columns:minmax(0,1fr)}.cloud-conflict{margin:16px 0;text-align:left;border:1px solid #bedfe5;padding:16px;border-radius:14px;background:#f6fcfd}.cloud-conflict h2{font:700 22px Georgia,serif}.cloud-conflict button{margin:5px 3px 5px 0}.conflict-versions{display:grid;gap:12px}.conflict-versions>div{background:white;border:1px solid #d0e6ea;border-radius:12px;padding:12px;min-width:0}.conflict-versions h3{font-size:15px;color:#315f74}.conflict-content{white-space:pre-wrap;word-break:break-word;max-height:350px;overflow:auto;font:14px/1.5 system-ui,sans-serif}.conflict-photo{max-width:100%;max-height:240px;object-fit:contain}.backup-confirm{display:flex;gap:8px;align-items:flex-start}.recovery-item{border:1px solid #d0e6ea;padding:12px;border-radius:10px}.recovery-item summary{cursor:pointer;font-weight:600;color:#315f74}.recovery-item strong{display:block;margin-top:12px}
+
 </style>
 </head>
 <body>
@@ -1069,7 +1071,7 @@ body:before,body:after{opacity:.25}.sidebar{background:rgba(239,249,249,.91)}.ma
   </div>
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-<div id="cloudGate" class="cloud-gate"><div class="cloud-panel"><div class="cloud-icon">✿</div><h1>Спрятанный дневник</h1><p>Войди через Google, чтобы открыть свои записи на телефоне и компьютере.</p><p id="cloudMessage" role="status">Подключаемся к облаку…</p><button id="cloudLogin" type="button" class="btn btn-primary" disabled>Войти через Google</button><button id="cloudReload" type="button" class="btn hidden" onclick="location.reload()">Попробовать снова</button><button id="cloudCopy" type="button" class="btn btn-ghost">Скачать записи с этого устройства</button><div id="cloudDiagnostic" class="cloud-diagnostic hidden"><strong>Что нужно проверить</strong><p id="cloudDiagnosticTotal"></p><ul id="cloudDiagnosticList"></ul><p>Здесь показаны только разделы и количество, без текста записей. Ничего не изменено. Сохрани обе резервные копии и обратись за помощью.</p></div><p class="cloud-note">Доступ открыт только настроенному Google-аккаунту. Для первого входа и синхронизации нужен интернет.</p></div></div>
+<div id="cloudGate" class="cloud-gate"><div class="cloud-panel"><div class="cloud-icon">✿</div><h1>Спрятанный дневник</h1><p>Войди через Google, чтобы открыть свои записи на телефоне и компьютере.</p><p id="cloudMessage" role="status">Подключаемся к облаку…</p><button id="cloudLogin" type="button" class="btn btn-primary" disabled>Войти через Google</button><button id="cloudReload" type="button" class="btn hidden" onclick="location.reload()">Попробовать снова</button><button id="cloudCopy" type="button" class="btn btn-ghost">Скачать записи с этого устройства</button><div id="cloudConflict" class="cloud-conflict hidden"><h2>Сравним две версии</h2><p id="cloudConflictTitle"></p><p>Посмотри обе версии на этом устройстве. Их содержание никому отсюда не отправляется в чат.</p><div class="conflict-versions"><div><h3>Версия на этом устройстве</h3><div id="conflictLocal"></div></div><div><h3>Версия в облаке</h3><div id="conflictRemote"></div></div></div><p>Выбранная версия останется в дневнике. <strong>Обе версии отдельно сохранятся в «Данные → Архив версий»</strong>, чтобы их можно было посмотреть позже.</p><label class="backup-confirm"><input type="checkbox" id="conflictBackups"> Я скачала резервные копии с телефона и ноутбука</label><p id="conflictStatus" role="status"></p><button class="btn btn-primary" id="useLocalVersion" type="button">Оставить версию с этого устройства</button><button class="btn" id="useCloudVersion" type="button">Оставить версию из облака</button><button class="btn btn-ghost" id="compareLater" type="button">Решить позже</button></div><div id="cloudDiagnostic" class="cloud-diagnostic hidden"><strong>Что нужно проверить</strong><p id="cloudDiagnosticTotal"></p><ul id="cloudDiagnosticList"></ul><p>Здесь показаны только разделы и количество, без текста записей. Ничего не изменено. Сохрани обе резервные копии и обратись за помощью.</p></div><p class="cloud-note">Доступ открыт только настроенному Google-аккаунту. Для первого входа и синхронизации нужен интернет.</p></div></div>
   <div class="app">
     <aside class="sidebar" id="sidebar">
       <div class="brand">
@@ -1660,6 +1662,7 @@ body:before,body:after{opacity:.25}.sidebar{background:rgba(239,249,249,.91)}.ma
           </div>
         </div>
 
+        <div class="card card-pad"><h3 class="card-title">Архив версий</h3><p class="card-hint">Здесь остаются обе версии записей после сравнения. Архив также входит в резервную копию.</p><div id="recoveryList" class="feature-list"></div></div><div class="spacer-8"></div>
         <div class="card card-pad">
           <div class="backup-grid">
             <div class="backup-card">
@@ -3345,7 +3348,7 @@ body:before,body:after{opacity:.25}.sidebar{background:rgba(239,249,249,.91)}.ma
     const metaRows=await dbGetAll('syncMeta'), metas=new Map(metaRows.map(x=>[x.id,x]));
     // Read-only diagnostic: detect all outbox version mismatches before changing any local record.
     const mismatches=queued.filter(item=>(remote.get(item.id)?.rev||null)!==item.baseRev);
-    if(mismatches.length){const e=new Error('Есть разные версии записей. Отправка остановлена, чтобы ничего не перезаписать.');e.conflictSummary=mismatches.map(x=>({store:x.store,key:x.key,deleted:!!x.deleted}));throw e;}
+    if(mismatches.length){const e=new Error('Есть разные версии записей. Отправка остановлена, чтобы ничего не перезаписать.');e.conflictSummary=mismatches.map(x=>({id:x.id,store:x.store,key:x.key,deleted:!!x.deleted}));throw e;}
     const ids=new Set([...remote.keys(),...locals.keys()]);
     for(const id of ids){const server=remote.get(id), local=locals.get(id), pending=qmap.get(id), meta=metas.get(id);
       if(pending){if((server?.rev||null)!==pending.baseRev)throw new Error('Есть разные изменения на двух устройствах. Записи сохранены на каждом устройстве; нужна помощь с объединением.');continue;}
@@ -3371,11 +3374,52 @@ body:before,body:after{opacity:.25}.sidebar{background:rgba(239,249,249,.91)}.ma
   }
   async function flushCloud(initial){
     if(syncRunning||!fuser||syncBlocked)return;syncRunning=true;
-    try{let list=await dbGetAll('syncQueue');for(const item of list){setCloudStatus('Отправляем записи в облако…');await uploadItem(item);}let left=await dbGetAll('syncQueue');if(left.length){syncRunning=false;return await flushCloud(initial);}setCloudStatus('☁ Сохранено в облаке');}
+    try{let list=await dbGetAll('syncQueue');list.sort((a,b)=>Number(b.store==='about'&&String(b.key).startsWith('sync_recovery_'))-Number(a.store==='about'&&String(a.key).startsWith('sync_recovery_')));for(const item of list){setCloudStatus('Отправляем записи в облако…');await uploadItem(item);}let left=await dbGetAll('syncQueue');if(left.length){syncRunning=false;return await flushCloud(initial);}setCloudStatus('☁ Сохранено в облаке');}
     catch(err){console.error('Синхронизация',err);setCloudStatus('⚠ Не отправлено в облако');if(err.conflict)syncBlocked=true;if(initial)throw err;showToast(err.message||'Нет связи с облаком; запись остаётся на устройстве.','error');}
     finally{syncRunning=false;}
   }
   function scheduleCloud(){if(!syncStarted)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>flushCloud(false),900);}
+  // Explicit, user-confirmed reconciliation for one about-record on the love page.
+  function shortLoveLabel(key){if(key==='love_start')return 'Дата начала отношений';if(key==='love_meet')return 'Дата знакомства';if(key==='love_marriage')return 'Дата брака';if(key.startsWith('couple_question_'))return 'Ответы на вопрос о паре';if(key.startsWith('love_question_'))return 'Прежний ответ о паре';if(key.startsWith('love_photo_'))return 'Фотография из альбома';return 'Запись страницы «Моя любовь»';}
+  function structuredRecord(v){if(!v)return null;if(typeof v.value==='string'){try{return JSON.parse(v.value)}catch(_){return v.value}}return v;}
+  function renderVersion(host,record,deleted){host.replaceChildren();if(deleted||!record){host.textContent='Запись отсутствует или была удалена.';return;}const obj=structuredRecord(record),pictures=[],labels={question:'Вопрос',mine:'Мой ответ',theirs:'Его ответ',answer:'Ответ',date:'Дата',caption:'Подпись',image:'Фотография',name:'Название',text:'Текст'};function display(v){if(typeof v==='string'&&/^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(v)){pictures.push(v);return '[фотография ниже]';}if(Array.isArray(v))return v.map(display);if(v&&typeof v==='object'){const out={};for(const [k,val] of Object.entries(v))out[labels[k]||k]=display(val);return out;}return v;}const view=display(obj),p=document.createElement('pre');p.className='conflict-content';p.textContent=typeof view==='string'?view:JSON.stringify(view,null,2);host.append(p);for(const src of pictures){const image=document.createElement('img');image.className='conflict-photo';image.src=src;image.alt='Фотография из записи';host.append(image);}}
+  function archiveAndResolve(item,manifest,remoteValue,choice){
+    const archiveKey='sync_recovery_'+crypto.randomUUID(),archiveId=sId('about',archiveKey),archiveValue={kind:'conflict-v1',createdAt:new Date().toISOString(),store:item.store,key:item.key,localDeleted:!!item.deleted,localValue:item.deleted?null:item.value,remoteDeleted:!manifest||!!manifest.deleted,remoteValue:manifest&&!manifest.deleted?remoteValue:null,chosen:choice};
+    const saved={key:archiveKey,value:JSON.stringify(archiveValue),updatedAt:new Date().toISOString()};
+    if(new TextEncoder().encode(JSON.stringify(saved)).length>10000000)throw new Error('Записи слишком большие для безопасного объединения. Ничего не изменено; сохрани обе копии и обратись за помощью.');
+    return new Promise((ok,no)=>{const names=[...new Set([item.store,'about','syncQueue','syncMeta'])],tx=db.transaction(names,'readwrite'),q=tx.objectStore('syncQueue'),local=tx.objectStore(item.store),meta=tx.objectStore('syncMeta'),about=tx.objectStore('about');let reason='Не удалось безопасно сохранить обе версии.';
+      const get=q.get(item.id);get.onsuccess=()=>{const current=get.result;if(!current||current.changeId!==item.changeId||current.baseRev!==item.baseRev||JSON.stringify(current.value)!==JSON.stringify(item.value)||!!current.deleted!==!!item.deleted){reason='Запись изменилась во время проверки. Ничего не изменено; попробуй ещё раз.';tx.abort();return;}
+        const lg=local.get(item.key);lg.onsuccess=()=>{const same=item.deleted?!lg.result:JSON.stringify(lg.result)===JSON.stringify(item.value);if(!same){reason='Запись на устройстве изменилась. Ничего не изменено; попробуй ещё раз.';tx.abort();return;}
+          about.put(saved);q.put({id:archiveId,store:'about',key:archiveKey,deleted:false,value:saved,baseRev:null,changeId:crypto.randomUUID()});
+          if(choice==='local'){current.baseRev=manifest?.rev||null;q.put(current);}else{if(!manifest||manifest.deleted)local.delete(item.key);else local.put(remoteValue);meta.put({id:item.id,rev:manifest?.rev||null,valueJson:!manifest||manifest.deleted?null:JSON.stringify(remoteValue)});q.delete(item.id);}
+        };
+      };tx.oncomplete=()=>ok();tx.onerror=()=>{};tx.onabort=()=>no(new Error(reason));
+    });
+  }
+  async function offerConflictComparison(e){
+    const first=e.conflictSummary?.[0];if(!first?.id||first.store!=='about'||!(/^(love_|couple_)/.test(first.key)))throw e;
+    const item=await qGet('syncQueue',first.id);if(!item)throw new Error('Запись уже изменилась. Обнови страницу и не удаляй данные.');
+    const snap=await fs.getDocFromServer(cloudDoc(item.id)),manifest=snap.exists()?{id:item.id,...snap.data()}:null;
+    if((manifest?.rev||null)===(item.baseRev||null))throw new Error('Версия записи изменилась во время проверки. Обнови страницу.');
+    if(manifest&&(manifest.store!==item.store||manifest.key!==item.key))throw new Error('Непонятные данные в облаке. Ничего не изменено; обратись за помощью.');
+    const remoteValue=manifest?await readRemote(manifest):null;
+    $('cloudConflictTitle').textContent=shortLoveLabel(item.key);renderVersion($('conflictLocal'),item.value,item.deleted);renderVersion($('conflictRemote'),remoteValue,!manifest||manifest.deleted);
+    $('cloudConflict').classList.remove('hidden');$('cloudDiagnostic').classList.add('hidden');$('cloudLogin').classList.add('hidden');$('conflictBackups').checked=false;
+    syncInfo('Найдены две версии одной записи. Посмотри их ниже — пока ничего не изменено.');
+    return await new Promise((resolve,reject)=>{
+      let busy=false;const local=$('useLocalVersion'),remote=$('useCloudVersion'),later=$('compareLater');
+      function clean(){local.onclick=null;remote.onclick=null;later.onclick=null;$('cloudConflict').classList.add('hidden');$('cloudLogin').classList.remove('hidden');}
+      later.onclick=()=>{if(busy)return;clean();reject(new Error('Проверка отложена. Записи не изменены.'))};
+      const decide=choice=>async()=>{if(busy)return;if(!$('conflictBackups').checked){$('conflictStatus').textContent='Сначала сохрани копии с телефона и ноутбука и отметь это галочкой.';return;}
+        if(!confirm('Оставить выбранную версию в дневнике? Обе текущие версии сохранятся отдельно в архиве версий.'))return;
+        busy=true;local.disabled=true;remote.disabled=true;later.disabled=true;$('conflictStatus').textContent='Проверяем, что записи не изменились…';
+        try{const fresh=await fs.getDocFromServer(cloudDoc(item.id)),newRev=fresh.exists()?fresh.data().rev:null;if(newRev!==(manifest?.rev||null))throw new Error('Облачная запись изменилась. Ничего не изменено; попробуй снова.');await archiveAndResolve(item,manifest,remoteValue,choice);$('conflictStatus').textContent='Обе версии сохранены отдельно.';clean();resolve();}
+        catch(err){$('conflictStatus').textContent=err.message||'Не удалось завершить. Ничего не удаляй.';busy=false;local.disabled=false;remote.disabled=false;later.disabled=false;}
+      };local.onclick=decide('local');remote.onclick=decide('cloud');
+    });
+  }
+  async function renderRecoveryHistory(){const list=$('recoveryList'),all=(await dbGetAll('about')).filter(x=>x.key.startsWith('sync_recovery_'));list.replaceChildren();if(!all.length){list.textContent='Здесь пока нет сохранённых версий.';return;}for(const item of all){let v;try{v=JSON.parse(item.value)}catch(_){continue;}const card=document.createElement('details');card.className='recovery-item';const head=document.createElement('summary');head.textContent=shortLoveLabel(v.key)+' · '+String(v.createdAt||'').slice(0,10);card.append(head);for(const [name,rec,del] of [['Версия с устройства',v.localValue,v.localDeleted],['Версия из облака',v.remoteValue,v.remoteDeleted]]){const title=document.createElement('strong');title.textContent=name;const body=document.createElement('div');renderVersion(body,rec,del);card.append(title,body);}list.append(card);}}
+
   function describeConflictCategory(row){
     const k=String(row.key||''),t=row.store;
     if(t==='entries')return 'Записи дневника';
@@ -3428,7 +3472,7 @@ body:before,body:after{opacity:.25}.sidebar{background:rgba(239,249,249,.91)}.ma
     await new Promise((resolve,reject)=>{let active=false;auth.onAuthStateChanged(fauth,async user=>{
       if(!user){if(syncStarted){$('cloudGate').classList.remove('hidden');setCloudStatus('Нужно снова войти');}syncInfo('Войди в тот же Google-аккаунт, который подключила к дневнику.');$('cloudLogin').disabled=false;return;}
       if(active)return;active=true;fuser=user;$('cloudLogin').disabled=true;
-      try{await reconcileCloud();syncStarted=true;syncBooting=false;$('cloudGate').classList.add('hidden');listenForRemoteChanges();resolve();}
+      try{while(true){try{await reconcileCloud();break;}catch(err){if(!err.conflictSummary)throw err;await offerConflictComparison(err);}}syncStarted=true;syncBooting=false;$('cloudGate').classList.add('hidden');listenForRemoteChanges();resolve();}
       catch(e){console.error('sync initial',e);if(e.conflictSummary)showSafeConflictSummary(e.conflictSummary);fuser=null;active=false;await auth.signOut(fauth).catch(()=>{});syncInfo(((e.code==='permission-denied'||e.code==='auth/unauthorized-domain')?'Нет доступа: проверь, что входишь в нужный Google-аккаунт и адрес дневника разрешён в Firebase.':(e.message||'Не получилось подключиться.'))+' Попробуй ещё раз. Если проблема повторяется, не удаляй записи и обратись за помощью.');$('cloudLogin').disabled=false;}
     },reject);});
   }
@@ -3871,7 +3915,7 @@ body:before,body:after{opacity:.25}.sidebar{background:rgba(239,249,249,.91)}.ma
     initWins();
     await initYear(); initGoals(); initWishes(); await initMental(); await initLove(); await initCreative(); await initFunds(); await initAlbum('life','life_photo_',null); await initAlbum('love','love_photo_','2024-04-04');
     await loadAlenaData();
-    await initMilestones(); await initLegacyHistory();
+    await initMilestones(); await initLegacyHistory(); await renderRecoveryHistory();
     renderTasks();
     renderCalendar();
     renderFinance();
