@@ -233,9 +233,14 @@ code.fname{background:#1e293b; color:#7dd3fc; padding:2px 9px; border-radius:8px
   .card{box-shadow:none}
 }
 
+
+[hidden]{display:none!important}.school-cloud-gate{position:fixed;inset:0;z-index:9999;overflow-y:auto;background:rgba(232,245,252,.98);padding:18px;display:block;font-family:system-ui,sans-serif}.school-cloud-panel{background:white;border:2px solid #cce8f5;border-radius:24px;width:100%;max-width:460px;margin:30px auto;padding:26px;text-align:center;box-shadow:0 12px 45px #2e6b8130;box-sizing:border-box}.school-cloud-panel h1{color:#24577a;font-size:27px;margin:12px 0}.school-cloud-panel p{line-height:1.5;color:#416477}.school-cloud-icon{font-size:42px}.school-cloud-btn,.school-cloud-alt{font:700 15px system-ui,sans-serif;display:block;width:100%;margin:9px 0;border-radius:12px;padding:12px;cursor:pointer;white-space:normal}.school-cloud-btn{background:#397fa5;color:white;border:1px solid #397fa5}.school-cloud-btn:disabled{opacity:.5}.school-cloud-alt{color:#39728d;border:1px solid #c5dfe7;background:#f5fbfc}.school-cloud-hint{font-size:13px}.school-cloud-bar{display:flex;justify-content:center;gap:12px;align-items:center;padding:9px 12px;background:#e6f7ee;color:#275c4b;font:600 13px system-ui,sans-serif;flex-wrap:wrap}.school-cloud-bar button{font:inherit;color:#24577a;background:white;border:1px solid #c4dfdd;border-radius:8px;padding:5px 9px;cursor:pointer}
+
 </style>
 </head>
 <body>
+<div id="schoolCloudGate" class="school-cloud-gate"><div class="school-cloud-panel"><div class="school-cloud-icon">🎓</div><h1>Школа Санька</h1><p>Один прогресс на телефоне и компьютере.</p><p id="schoolGateMessage" role="status">Подключаемся к облаку…</p><button class="school-cloud-btn" id="schoolLogin" type="button" disabled>Войти через Google</button><button class="school-cloud-alt" id="schoolChooseAccount" type="button">Выбрать другой аккаунт</button><button class="school-cloud-alt" id="schoolBackupGate" type="button">Скачать копию с этого устройства</button><button class="school-cloud-alt" id="schoolReload" type="button" hidden onclick="location.reload()">Обновить страницу</button><p class="school-cloud-hint">Используй один и тот же разрешённый аккаунт на обоих устройствах. Перед переходом дождись надписи «Прогресс сохранён в облаке». На другом устройстве обнови прогресс перед началом занятий.</p></div></div>
+<div class="school-cloud-bar"><span id="schoolCloudStatus" role="status">☁ Подключаемся…</span><button id="schoolRefresh" type="button">Обновить прогресс</button><button id="schoolBackup" type="button">Скачать копию</button></div>
 <header class="topbar">
   <div class="brand" onclick="go('home')" title="Главная">
     <span class="brand-badge">🎓</span>
@@ -253,7 +258,7 @@ code.fname{background:#1e293b; color:#7dd3fc; padding:2px 9px; border-radius:8px
 <main id="app" class="container"></main>
 
 <footer class="footer">
-  Сделано для Санька ❤️ &nbsp;•&nbsp; Прогресс сам сохраняется в этом браузере &nbsp;•&nbsp; Не торопись — лучше спокойно и точно.
+  Сделано для Санька ❤️ &nbsp;•&nbsp; Прогресс сохраняется на устройстве и отправляется в облако &nbsp;•&nbsp; Не торопись — лучше спокойно и точно.
 </footer>
 
 <div id="toast" class="toast" hidden></div>
@@ -5812,7 +5817,7 @@ try{
 state.dailyDone = (state.dailyDone||[]).filter(function(s){ return SUBJECT_ORDER.indexOf(s)>=0; });
 
 function save(){
-  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+  try{var raw=JSON.stringify(state);schoolChanged(raw);}catch(e){console.error(e);schoolGate('На устройстве не хватает места для сохранения. Скачай копию и обратись за помощью.');}
 }
 
 var view = 'home';
@@ -6664,7 +6669,6 @@ var resetArmed = false;
 function resetAll(){
   if(!resetArmed){ resetArmed = true; render(false); return; }
   resetArmed = false;
-  try{ localStorage.removeItem(LS_KEY); }catch(e){}
   state = defaultState(); selectedGrade = 1; session = null; save();
   go('home');
   setTimeout(function(){ speak('Прогресс сброшен. Начинаем с первого класса!'); }, 300);
@@ -6744,7 +6748,68 @@ function toggleImage(file){
 selectedGrade = isGradeUnlocked(selectedGrade) ? selectedGrade : currentGrade();
 render(false);
 
+/* Cloud progress uses a separate Firebase document and a separate browser database.
+   It never reads or writes the personal diary's stores or Firestore records. */
+var schoolCloud={db:null,auth:null,fs:null,fsdb:null,user:null,ready:false,uploading:false,needsFlush:false,blocked:false,memoryRaw:null,persist:Promise.resolve(),timer:null};
+var SCHOOL_BACKUP_FORMAT='sanyok-school-backup-v1';
+function schoolStatus(text){var e=document.getElementById('schoolCloudStatus');if(e)e.textContent=text;}
+function schoolGate(text){document.getElementById('schoolGateMessage').textContent=text;document.getElementById('schoolCloudGate').hidden=false;}
+async function schoolDownload(){try{var payload={format:SCHOOL_BACKUP_FORMAT,exportedAt:new Date().toISOString(),state:JSON.parse(JSON.stringify(state))};if(schoolCloud.db){try{var q=await schoolGet('pending'),known=await schoolGet('known');if(q?.raw)payload.pendingState=JSON.parse(q.raw);if(known?.json)payload.lastSyncedState=JSON.parse(known.json);}catch(e){console.warn('Дополнительные версии в копию не включены',e);}}try{var cache=localStorage.getItem(LS_KEY);if(cache)payload.browserState=JSON.parse(cache);}catch(e){}var a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));a.href=url;a.download='shkola-sanyka-kopiya.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},5000);}catch(e){schoolGate('Не получилось скачать копию. Ничего не удаляй, обратись за помощью.');}}
+function schoolOpenDB(){return new Promise(function(ok,no){var r=indexedDB.open('sanyok-school-cloud-v1',1);r.onupgradeneeded=function(){if(!r.result.objectStoreNames.contains('sync'))r.result.createObjectStore('sync',{keyPath:'id'});};r.onsuccess=function(){schoolCloud.db=r.result;ok();};r.onerror=function(){no(r.error);};});}
+function schoolGet(id){return new Promise(function(ok,no){var t=schoolCloud.db.transaction('sync','readonly'),r=t.objectStore('sync').get(id);r.onsuccess=function(){ok(r.result||null);};r.onerror=function(){no(r.error);};});}
+function schoolPut(value){return new Promise(function(ok,no){var t=schoolCloud.db.transaction('sync','readwrite');t.objectStore('sync').put(value);t.oncomplete=function(){ok();};t.onabort=t.onerror=function(){no(t.error||new Error('Не удалось сохранить данные'));};});}
+function schoolQueue(raw,expected){return new Promise(function(ok,no){var reason='Не удалось сохранить данные',t=schoolCloud.db.transaction('sync','readwrite'),o=t.objectStore('sync'),get=o.get('pending');get.onsuccess=function(){var old=get.result,k=o.get('known');k.onsuccess=function(){var known=k.result,current=old?old.raw:(known?known.json:null);if(expected!==undefined&&current!==expected){reason='Прогресс изменился в другой вкладке. Его не перезаписали. Скачай копию с этого устройства и обратись за помощью.';t.abort();return;}o.put({id:'pending',raw:raw,baseRev:old?old.baseRev:(known?.rev||null),changeId:crypto.randomUUID()});};};t.oncomplete=function(){ok();};t.onabort=t.onerror=function(){no(new Error(reason));};});}
+function schoolFinishQueued(item,revision){return new Promise(function(ok,no){var t=schoolCloud.db.transaction('sync','readwrite'),o=t.objectStore('sync'),get=o.get('pending');get.onsuccess=function(){var q=get.result;o.put({id:'known',rev:revision,json:item.raw});if(q){if(q.changeId===item.changeId)o.delete('pending');else{q.baseRev=revision;o.put(q);}}};t.oncomplete=function(){ok();};t.onabort=t.onerror=function(){no(t.error||new Error('Не удалось сохранить данные'));};});}
+function schoolRef(){return schoolCloud.fs.doc(schoolCloud.fsdb,'users',schoolCloud.user.uid,'schools','sanyok');}
+function schoolPart(rev,n){return schoolCloud.fs.doc(schoolCloud.fsdb,'users',schoolCloud.user.uid,'schools','sanyok','revisions',rev,'parts',String(n).padStart(5,'0'));}
+async function schoolRemoteManifest(){var s=await schoolCloud.fs.getDocFromServer(schoolRef());return s.exists()?s.data():null;}
+async function schoolRemoteData(man){if(!man)return null;if(!Number.isInteger(man.parts)||man.parts<1||man.parts>400||!man.rev)throw new Error('Не удалось прочитать облачную копию. Ничего не удаляй.');var arrays=[],size=0;for(var i=0;i<man.parts;i++){var p=await schoolCloud.fs.getDocFromServer(schoolPart(man.rev,i));if(!p.exists())throw new Error('Облачная копия загружена не полностью. Попробуй снова.');var binary=atob(p.data().text),arr=Uint8Array.from(binary,function(c){return c.charCodeAt(0)});arrays.push(arr);size+=arr.length;}var bytes=new Uint8Array(size),off=0;arrays.forEach(function(a){bytes.set(a,off);off+=a.length;});var raw=new TextDecoder().decode(bytes),data=JSON.parse(raw);if(!data||!Array.isArray(data.history)||typeof data.marks!=='object')throw new Error('Не получилось проверить облачные данные. Ничего не удаляй.');return raw;}
+function schoolSetState(raw,expectedCache){if(expectedCache!==undefined&&localStorage.getItem(LS_KEY)!==expectedCache)throw schoolConflict();var parsed=JSON.parse(raw);if(!parsed||!Array.isArray(parsed.history)||!parsed.marks)throw new Error('Не удалось прочитать сохранённый прогресс.');try{localStorage.setItem(LS_KEY,raw);}catch(e){throw new Error('На устройстве не хватает места для сохранения. Скачай копию и обратись за помощью.');}state=Object.assign(defaultState(),parsed);state.dailyDone=(state.dailyDone||[]).filter(function(x){return SUBJECT_ORDER.indexOf(x)>=0;});selectedGrade=state.selectedGrade||1;selectedGrade=isGradeUnlocked(selectedGrade)?selectedGrade:currentGrade();session=null;view='home';schoolCloud.memoryRaw=raw;render(false);}
+function schoolConflict(){var e=new Error('На телефоне и компьютере есть разные изменения. Отправка остановлена, чтобы ничего не перезаписать. Скачай копии с обоих устройств и обратись за помощью.');e.conflict=true;return e;}
+async function schoolReconcile(){
+  schoolGate('Сверяем прогресс с облаком…');var man=await schoolRemoteManifest(),rev=man?.rev||null,remote=man?await schoolRemoteData(man):null,known=await schoolGet('known'),pending=await schoolGet('pending'),cache=localStorage.getItem(LS_KEY),empty=JSON.stringify(defaultState());
+  if(pending&&cache!==null&&cache!==pending.raw&&(!known||cache!==known.json))throw schoolConflict();
+  if(!pending&&known&&cache!==null&&cache!==known.json)throw schoolConflict();
+  if(pending){if((pending.baseRev||null)!==rev)throw schoolConflict();schoolSetState(pending.raw,cache);return;}
+  if(!known){
+    if(remote!==null){if(cache!==null&&cache!==empty&&cache!==remote)throw schoolConflict();schoolSetState(remote,cache);await schoolPut({id:'known',rev:rev,json:remote});}
+    else{var initial=cache===null?empty:cache;schoolSetState(initial,cache);await schoolPut({id:'known',rev:null,json:initial});if(cache!==null&&cache!==empty)await schoolQueue(cache,initial);}
+    return;
+  }
+  if(known.rev&&man===null)throw schoolConflict();
+  if(rev!==known.rev){if(cache!==null&&cache!==known.json)throw schoolConflict();schoolSetState(remote,cache);await schoolPut({id:'known',rev:rev,json:remote});}
+  else if(cache===null){schoolSetState(known.json,cache);}else schoolCloud.memoryRaw=known.json;
+}
+async function schoolUpload(item){
+  var fs=schoolCloud.fs,revision=crypto.randomUUID(),bytes=new TextEncoder().encode(item.raw),pieces=[];
+  for(var i=0;i<bytes.length;i+=60000)pieces.push(btoa(String.fromCharCode.apply(null,bytes.subarray(i,i+60000))));
+  if(!pieces.length||pieces.length>400)throw new Error('Прогресс слишком большой для отправки. Скачай копию и обратись за помощью.');
+  for(var start=0;start<pieces.length;start+=25){var batch=fs.writeBatch(schoolCloud.fsdb);pieces.slice(start,start+25).forEach(function(text,j){batch.set(schoolPart(revision,start+j),{text:text});});await batch.commit();}
+  var obsolete=await fs.runTransaction(schoolCloud.fsdb,async function(tx){var old=await tx.get(schoolRef()),data=old.exists()?old.data():null;if((data?.rev||null)!==(item.baseRev||null))throw schoolConflict();tx.set(schoolRef(),{rev:revision,parts:pieces.length,previousRev:data?.rev||null,previousParts:data?.parts||0,updatedAt:fs.serverTimestamp()});return {rev:data?.previousRev||null,parts:data?.previousParts||0};});
+  await schoolFinishQueued(item,revision);
+  if(obsolete.rev){try{for(var start2=0;start2<obsolete.parts;start2+=100){var del=fs.writeBatch(schoolCloud.fsdb);for(var j=start2;j<Math.min(start2+100,obsolete.parts);j++)del.delete(schoolPart(obsolete.rev,j));await del.commit();}}catch(e){console.warn('Очистка временных данных отложена',e);}}
+}
+async function schoolFlush(initial){if(schoolCloud.uploading){schoolCloud.needsFlush=true;return;}if(!schoolCloud.user||schoolCloud.blocked)return;schoolCloud.uploading=true;try{while(true){var snapshot=schoolCloud.persist;await snapshot;var q=await schoolGet('pending');if(snapshot!==schoolCloud.persist)continue;if(!q)break;schoolStatus('☁ Отправляем прогресс…');await schoolUpload(q);}schoolStatus('☁ Прогресс сохранён в облаке');}catch(err){console.error('school sync',err);schoolStatus('⚠ Прогресс не отправлен в облако');if(err.conflict){schoolCloud.blocked=true;schoolGate(err.message);}if(initial)throw err;}finally{schoolCloud.uploading=false;if(schoolCloud.needsFlush&&!schoolCloud.blocked){schoolCloud.needsFlush=false;setTimeout(function(){schoolFlush(false);},900);}}}
+async function schoolRefresh(){if(session&&!session.finished&&!confirm('Урок ещё не завершён. При обновлении незавершённые ответы пропадут. Обновить?'))return;try{await schoolCloud.persist;await schoolFlush(false);if(await schoolGet('pending')){schoolStatus('Сначала дождись сохранения в облаке.');return;}location.reload();}catch(e){schoolGate('Не удалось обновить. Скачай копию и обратись за помощью.');}}
+function schoolChanged(raw){if(!schoolCloud.db||!schoolCloud.ready){schoolGate('Не удалось подтвердить сохранение. Скачай копию и обратись за помощью.');return;}var expected=schoolCloud.memoryRaw;schoolCloud.memoryRaw=raw;schoolStatus('Сохраняем прогресс на устройстве…');schoolCloud.persist=schoolCloud.persist.then(async function(){await schoolQueue(raw,expected);try{localStorage.setItem(LS_KEY,raw);}catch(err){throw new Error('Не хватает места для копии в браузере. Скачай резервную копию и обратись за помощью.');}schoolStatus('Сохранено на устройстве · отправляем…');});schoolCloud.persist.catch(function(e){console.error(e);schoolCloud.blocked=true;schoolGate((e.message||'Не удалось сохранить очередь отправки.')+' Не обновляй страницу; скачай копию и обратись за помощью.');});clearTimeout(schoolCloud.timer);schoolCloud.timer=setTimeout(function(){schoolFlush(false);},900);}
+async function schoolStartCloud(){
+  document.getElementById('schoolBackupGate').addEventListener('click',schoolDownload);document.getElementById('schoolBackup').addEventListener('click',schoolDownload);document.getElementById('schoolRefresh').addEventListener('click',schoolRefresh);
+  try{
+    await schoolOpenDB();var cfg={apiKey:'AIzaSyA2Q9TPRhOFT1kePTh9bnbzFSnSjb9vHX0',authDomain:'spryatanny-dnevnik.firebaseapp.com',projectId:'spryatanny-dnevnik',storageBucket:'spryatanny-dnevnik.firebasestorage.app',messagingSenderId:'1034817181858',appId:'1:1034817181858:web:8ae4a674f611f4a3029ffb'};
+    var a=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),auth=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');schoolCloud.fs=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');var app=a.initializeApp(cfg,'school-sanyok');schoolCloud.auth=auth.getAuth(app);schoolCloud.fsdb=schoolCloud.fs.getFirestore(app);
+    var login=document.getElementById('schoolLogin');login.disabled=false;login.addEventListener('click',async function(){try{login.disabled=true;schoolGate('Открываем вход Google…');await auth.signInWithPopup(schoolCloud.auth,new auth.GoogleAuthProvider());}catch(e){console.error(e);schoolGate('Не удалось войти. Проверь интернет и попробуй ещё раз.');login.disabled=false;}});
+    document.getElementById('schoolChooseAccount').addEventListener('click',async function(){try{await auth.signOut(schoolCloud.auth);schoolGate('Войди через тот же Google-аккаунт, который разрешён для дневника.');login.disabled=false;}catch(e){schoolGate('Не удалось сменить аккаунт. Попробуй ещё раз.');}});
+    var busy=false;auth.onAuthStateChanged(schoolCloud.auth,async function(user){if(!user){if(schoolCloud.ready){schoolCloud.ready=false;schoolGate('Чтобы продолжить, войди через Google.');}else schoolGate('Войди через тот же Google-аккаунт на обоих устройствах.');login.disabled=false;return;}if(busy)return;busy=true;schoolCloud.user=user;login.disabled=true;
+      try{schoolCloud.blocked=false;await schoolReconcile();await schoolFlush(true);schoolCloud.ready=true;document.getElementById('schoolCloudGate').hidden=true;}
+      catch(e){console.error('school startup',e);schoolCloud.ready=false;if(e.conflict)schoolCloud.blocked=true;schoolGate((e.code==='permission-denied'?'Нет доступа. Войди через разрешённый Google-аккаунт.':(e.message||'Не удалось подключиться. Проверь интернет.'))+' Копии не удаляй.');login.disabled=false;document.getElementById('schoolReload').hidden=false;}
+      finally{busy=false;}
+    });
+  }catch(e){console.error(e);schoolGate('Не удалось подключиться к облаку. Проверь интернет и обнови страницу.');document.getElementById('schoolReload').hidden=false;}
+}
+window.addEventListener('online',function(){if(schoolCloud.ready&&!schoolCloud.blocked)schoolFlush(false);});
+window.addEventListener('offline',function(){if(schoolCloud.ready)schoolStatus('Нет интернета · прогресс остаётся на устройстве');});
+
+schoolStartCloud();
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6d8addbf8c737b3',t:'MTc5Nzg3NDkwMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6d8addbf8c737b3',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
