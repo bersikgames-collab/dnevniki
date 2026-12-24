@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Нежный календарь — цикл и беременность 🌸</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌸</text></svg>">
+<style>
+  :root{
+    --pink:#ff9ec0; --pink-d:#e75d8f; --pink-soft:#ffe3ee;
+    --blue:#8ecdf5; --blue-d:#3d8fd1; --blue-soft:#e3f3ff;
+    --yellow:#ffe08a; --yellow-soft:#fff6d9;
+    --peach:#ffc9a3; --mint:#a9e8c8; --lav:#cdbcf7;
+    --ink:#4a3f55; --ink-soft:#857a94; --card:rgba(255,255,255,.88);
+    --shadow:0 10px 30px rgba(190,140,180,.16);
+    --r:22px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  button,input,select,label,textarea{touch-action:manipulation}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif; color:var(--ink);
+    background:
+      radial-gradient(700px 400px at 8% -5%, #ffd6e7 0%, transparent 60%),
+      radial-gradient(700px 500px at 95% 10%, #cDEfff 0%, transparent 55%),
+      radial-gradient(800px 500px at 50% 110%, #fff3c4 0%, transparent 60%),
+      linear-gradient(160deg,#fff5f9 0%,#eef7ff 45%,#fffbe8 100%);
+    min-height:100vh;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:12px 12px 118px}
+  /* ------- header ------- */
+  header.top{text-align:center;padding:20px 6px 6px}
+  .flower{font-size:15px;letter-spacing:6px;opacity:.8}
+  h1{margin:4px 0 2px;font-size:clamp(26px,5vw,40px);font-weight:800;
+     background:linear-gradient(90deg,var(--pink-d),var(--blue-d),#d9a13b);
+     -webkit-background-clip:text;background-clip:text;color:transparent}
+  .subtitle{color:var(--ink-soft);font-size:14px;margin:0}
+  .preg-chip{display:none;margin:10px auto 0;width:fit-content;background:linear-gradient(90deg,var(--pink),var(--blue));
+    color:#fff;font-weight:700;font-size:13px;padding:7px 16px;border-radius:999px;box-shadow:var(--shadow)}
+  .mode-btn{display:block;margin:12px auto 0;border:0;cursor:pointer;font:inherit;font-weight:900;font-size:16px;color:#fff;
+    padding:14px 26px;border-radius:999px;background:linear-gradient(90deg,var(--pink-d),var(--blue-d));
+    box-shadow:0 10px 24px rgba(231,93,143,.38);width:min(360px,94%);transition:.2s}
+  .mode-btn.to-period{background:linear-gradient(90deg,#ffb84d,#ff9ec0);box-shadow:0 10px 24px rgba(255,158,192,.4)}
+  .mode-btn:active{transform:scale(.97)}
+  /* ------- tabs ------- */
+  nav.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(520px,100%);z-index:60;display:flex;gap:4px;
+    background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-top:2px solid #ffe3ee;border-radius:20px 20px 0 0;
+    padding:7px 6px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(190,140,180,.20)}
+  .tabbar .tab{flex:1 1 0;font-size:11px;line-height:1.3;padding:8px 2px;text-align:center}
+  .tab{flex:0 0 auto;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:14px;color:var(--ink-soft);
+    background:transparent;padding:10px 16px;border-radius:999px;transition:.2s;white-space:nowrap}
+  .tab.active{background:linear-gradient(90deg,var(--pink),var(--blue));color:#fff;box-shadow:0 6px 16px rgba(231,93,143,.35)}
+  section.page{display:none;animation:fade .3s ease}
+  section.page.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  /* ------- generic ------- */
+  .card{background:var(--card);border:1px solid rgba(255,255,255,.9);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+  .card h2{margin:0 0 4px;font-size:20px}
+  .card h3{margin:0 0 8px;font-size:16px}
+  .hint{color:var(--ink-soft);font-size:13px;margin:2px 0 12px;line-height:1.45}
+  .btn{border:0;cursor:pointer;font:inherit;font-weight:700;border-radius:999px;padding:11px 18px;font-size:14px;
+    background:linear-gradient(90deg,var(--pink),#ffb3c9);color:#7a1e40;box-shadow:0 6px 16px rgba(255,158,192,.4);transition:.15s}
+  .btn:active{transform:scale(.96)}
+  .btn.blue{background:linear-gradient(90deg,var(--blue),#bfe6ff);color:#14507e;box-shadow:0 6px 16px rgba(142,205,245,.4)}
+  .btn.yellow{background:linear-gradient(90deg,var(--yellow),#ffedb0);color:#7a5b00;box-shadow:0 6px 16px rgba(255,213,79,.4)}
+  .btn.ghost{background:#fff;color:var(--ink-soft);border:2px solid #f3e8f2;box-shadow:none}
+  .btn.danger{background:#ffe1e1;color:#a12044}
+  .btn.big{font-size:17px;padding:16px 28px}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.on{background:linear-gradient(90deg,var(--pink-d),#ff7fae);color:#fff}
+  input,select,textarea{font:inherit;font-size:15px;color:var(--ink);background:#fff;border:2px solid #f0e6f5;
+    border-radius:14px;padding:11px 13px;width:100%;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--pink)}
+  label.flabel{display:block;font-size:13px;font-weight:700;color:var(--ink-soft);margin:0 0 5px 4px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .form-grid .full{grid-column:1/-1}
+  @media(max-width:560px){.form-grid{grid-template-columns:1fr}}
+  .rowbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;margin:2px 2px 2px 0}
+  .b-period{background:#ffc2d4;color:#8a2440}.b-fertile{background:var(--yellow-soft);color:#8a6d00;border:1px solid var(--yellow)}
+  .b-ov{background:#ffe0bd;color:#8a4d00}.b-pred{background:var(--pink-soft);color:#a13a5e}.b-info{background:var(--blue-soft);color:#14507e}
+  .del-btn{border:0;background:#ffe9e9;color:#b03a5b;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:15px;flex:0 0 auto}
+  /* ------- stats ------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  @media(max-width:760px){.stats{grid-template-columns:1fr 1fr}}
+  .stat{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;text-align:center;border:1px solid rgba(255,255,255,.9)}
+  .stat .ico{font-size:24px}
+  .stat .val{font-size:19px;font-weight:800;margin:4px 0 2px}
+  .stat .lbl{font-size:12px;color:var(--ink-soft);font-weight:600}
+  .stat.pink{background:linear-gradient(150deg,#ffe3ee,#fff)}.stat.blue{background:linear-gradient(150deg,#e3f3ff,#fff)}
+  .stat.yellow{background:linear-gradient(150deg,#fff6d9,#fff)}.stat.lav{background:linear-gradient(150deg,#efe9ff,#fff)}
+  /* ------- calendar ------- */
+  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .cal-head h2{margin:0;text-transform:capitalize}
+  .navbtn{border:0;width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:var(--shadow);cursor:pointer;font-size:18px;color:var(--pink-d);font-weight:800}
+  .cal-dow,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .cal-dow div{text-align:center;font-size:12px;font-weight:800;color:var(--ink-soft);padding:4px 0;text-transform:uppercase}
+  .cal-day{position:relative;border:2px solid transparent;background:#fff;border-radius:16px;min-height:56px;cursor:pointer;
+    font:inherit;font-weight:700;font-size:15px;color:var(--ink);padding:6px 2px 4px;transition:.15s;box-shadow:0 3px 10px rgba(190,140,180,.08)}
+  .cal-day:active{transform:scale(.94)}
+  .cal-day.empty{background:transparent;box-shadow:none;cursor:default}
+  .cal-day.today{border-color:var(--blue-d)}
+  .cal-day.selected{border-color:var(--pink-d);transform:scale(1.06);box-shadow:0 8px 20px rgba(231,93,143,.35);z-index:2}
+  .cal-day.is-period{background:linear-gradient(150deg,#ffb7c9,#ffcfdd);color:#7d1737}
+  .cal-day.is-pred{background:repeating-linear-gradient(45deg,#ffe3ee,#ffe3ee 6px,#fff 6px,#fff 12px);color:#a13a5e}
+  .cal-day.is-fertile{background:linear-gradient(150deg,#fff3bf,#fffbe0);color:#7a5b00}
+  .cal-day.is-ov{background:linear-gradient(150deg,#ffd6a5,#ffe9cf);color:#8a4d00}
+  .cal-day .dots{position:absolute;bottom:4px;left:0;right:0;font-size:10px;line-height:1;letter-spacing:1px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12.5px;color:var(--ink-soft)}
+  .legend i{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:5px;vertical-align:-2px}
+  .sel-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .sel-actions .btn{padding:9px 14px;font-size:13px}
+  .mini-list{list-style:none;margin:10px 0 0;padding:0}
+  .mini-list li{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px;box-shadow:0 3px 10px rgba(190,140,180,.08);font-size:14px}
+  .mini-list .grow{flex:1}
+  .next-periods{display:flex;gap:10px;flex-wrap:wrap}
+  .next-periods .np{background:#fff;border-radius:16px;padding:12px 16px;text-align:center;box-shadow:0 3px 10px rgba(190,140,180,.1)}
+  .next-periods .np b{display:block;font-size:15px}
+  .next-periods .np span{font-size:12px;color:var(--ink-soft)}
+  /* ------- pills ------- */
+  .pill-card{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 4px 14px rgba(190,140,180,.1)}
+  .pill-ico{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:23px;flex:0 0 auto}
+  .pill-card .grow{flex:1;min-width:0}
+  .pill-card .nm{font-weight:800;font-size:16px}
+  .pill-card .mt{font-size:13px;color:var(--ink-soft)}
+  .take-btn{border:0;cursor:pointer;font:inherit;font-weight:800;font-size:13px;border-radius:999px;padding:10px 15px;background:var(--yellow-soft);color:#8a6d00;border:2px solid var(--yellow);flex:0 0 auto}
+  .take-btn.done{background:linear-gradient(90deg,#7ed6a5,#a9e8c8);color:#14532d;border-color:#7ed6a5}
+  .intake-row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px dashed #f3e2ef;font-size:15px}
+  .intake-row:last-child{border-bottom:0}
+  .intake-row .tm{font-weight:800;color:var(--blue-d);min-width:52px}
+  .intake-row.done .nm{text-decoration:line-through;color:var(--ink-soft)}
+  .week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:8px}
+  .week-strip .ws{background:#fff;border-radius:14px;padding:9px 2px;text-align:center;font-size:12px;box-shadow:0 3px 8px rgba(190,140,180,.08)}
+  .week-strip .ws b{display:block;font-size:15px}
+  /* ------- counters (sex) ------- */
+  .counter{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#fff;border:2px solid #f0e6f5;border-radius:16px;padding:8px 10px}
+  .counter .cl{font-size:13.5px;font-weight:700}
+  .counter .cl small{display:block;font-weight:600;color:var(--ink-soft);font-size:11.5px}
+  .counter .ctrl{display:flex;align-items:center;gap:8px}
+  .counter button{width:36px;height:36px;border-radius:50%;border:0;font-size:19px;font-weight:800;cursor:pointer;color:#fff}
+  .counter .minus{background:var(--blue)}.counter .plus{background:var(--pink)}
+  .counter input{width:52px;text-align:center;font-weight:800;border:0;background:#fdf6fb;padding:8px 2px}
+  .warn-card{background:linear-gradient(135deg,#ffe9ec,#fff4d9);border:2px solid #ffb7c9;border-radius:18px;padding:14px 16px;font-size:14px;line-height:1.5;margin-bottom:16px}
+  /* ------- pregnancy ------- */
+  .hero-preg{background:linear-gradient(135deg,#ffe3ee,#e3f3ff 55%,#fff6d9);border-radius:28px;padding:26px 20px;text-align:center;box-shadow:var(--shadow);margin-bottom:16px;border:1px solid #fff}
+  .hero-preg .big-ico{font-size:52px}
+  .hero-preg h2{font-size:24px;margin:6px 0 4px}
+  .preg-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+  @media(max-width:760px){.preg-grid{grid-template-columns:1fr}}
+  .week-circle{width:190px;height:190px;margin:6px auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    background:radial-gradient(circle at 35% 30%,#fff,#ffe3ee 55%,#ffc2d9);box-shadow:inset 0 0 0 6px #fff,0 14px 30px rgba(231,93,143,.25);padding:16px}
+  .week-circle .w1{font-size:26px;font-weight:900;color:var(--pink-d);line-height:1.15}
+  .week-circle .w2{font-size:12.5px;color:var(--ink-soft);font-weight:700;margin-top:4px}
+  .fruit-hero{text-align:center;padding:8px 0 2px}
+  .fruit-hero .emo{font-size:78px;line-height:1.1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.12))}
+  .fruit-hero .fname{font-size:21px;font-weight:800;margin-top:4px}
+  .fruit-hero .fsize{color:var(--ink-soft);font-weight:700;font-size:14px}
+  .progress{height:14px;background:#f6ecf6;border-radius:999px;overflow:hidden;margin:10px 0 4px}
+  .progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--yellow),var(--blue));border-radius:999px;transition:width .6s}
+  .tri-bar{display:flex;border-radius:12px;overflow:hidden;font-size:11px;font-weight:800;text-align:center;color:#6b5b7a;margin-top:8px}
+  .tri-bar div{padding:7px 2px;flex:1}
+  .week-scroll{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 12px;scrollbar-width:thin}
+  .wk{flex:0 0 auto;width:52px;height:52px;border-radius:50%;border:2px solid #f3e2ef;background:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer;color:var(--ink-soft)}
+  .wk.cur-now{background:linear-gradient(135deg,var(--yellow),#ffedb0);border-color:var(--yellow);color:#7a5b00}
+  .wk.active{background:linear-gradient(135deg,var(--pink),var(--blue));border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(231,93,143,.35)}
+  .check-item{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:14px;padding:11px 13px;margin-bottom:8px;box-shadow:0 3px 10px rgba(190,140,180,.08);font-size:14.5px;line-height:1.4;cursor:pointer}
+  .check-item input{width:21px;height:21px;accent-color:var(--pink-d);flex:0 0 auto;margin-top:1px}
+  .check-item.done span{color:var(--ink-soft);text-decoration:line-through}
+  .info-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.info-2col{grid-template-columns:1fr}}
+  .info-box{border-radius:18px;padding:15px;font-size:14px;line-height:1.55}
+  .info-box.baby{background:linear-gradient(150deg,#e3f3ff,#fff)}
+  .info-box.mom{background:linear-gradient(150deg,#ffe3ee,#fff)}
+  .info-box h4{margin:0 0 6px;font-size:15px}
+  .kv{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px dashed #f0e0ee;font-size:14.5px}
+  .kv:last-child{border-bottom:0}
+  .kv b{text-align:right}
+  .tri-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:760px){.tri-cards{grid-template-columns:1fr}}
+  .tri-card{border-radius:20px;padding:17px;font-size:13.5px;line-height:1.55;box-shadow:var(--shadow)}
+  .tri-card h3{margin-bottom:6px}
+  .tri-card ul{margin:6px 0 0;padding-left:18px}
+  .tri-card li{margin-bottom:4px}
+  .t1{background:linear-gradient(150deg,#ffe3ee,#fff)}
+  .t2{background:linear-gradient(150deg,#fff6d9,#fff)}
+  .t3{background:linear-gradient(150deg,#e3f3ff,#fff)}
+  /* ------- contractions ------- */
+  .contr-circle{width:230px;height:230px;margin:8px auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    background:radial-gradient(circle at 35% 30%,#fff,#e3f3ff 60%,#bfe6ff);box-shadow:inset 0 0 0 6px #fff,0 16px 36px rgba(61,143,209,.25);transition:.3s}
+  .contr-circle.live{background:radial-gradient(circle at 35% 30%,#fff,#ffe3ee 55%,#ffb7c9);animation:pulse 1.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+  .contr-circle .ct{font-size:44px;font-weight:900;color:var(--blue-d);line-height:1;font-variant-numeric:tabular-nums}
+  .contr-circle.live .ct{color:var(--pink-d)}
+  .contr-circle .cs{font-size:13px;font-weight:700;color:var(--ink-soft);margin-top:6px;padding:0 22px}
+  .contr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .contr-stats .cs2{background:#fff;border-radius:16px;padding:12px;text-align:center;box-shadow:0 3px 10px rgba(190,140,180,.09)}
+  .contr-stats .cs2 b{display:block;font-size:17px}
+  .contr-stats .cs2 span{font-size:11.5px;color:var(--ink-soft);font-weight:700}
+  /* ------- ultrasound ------- */
+  .screen-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+  @media(max-width:760px){.screen-cards{grid-template-columns:1fr}}
+  .screen-card{background:var(--card);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;border:1px solid #fff}
+  .screen-card .ph{height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--ink-soft);font-weight:700;font-size:13px;text-align:center;padding:10px}
+  .screen-card img{width:100%;height:170px;object-fit:cover;display:block;cursor:zoom-in}
+  .screen-card .sc-body{padding:12px 14px;font-size:13.5px}
+  .screen-card .sc-body b{font-size:15px}
+  .upload-btn{display:inline-block;background:linear-gradient(90deg,var(--pink),#ffb3c9);color:#7a1e40;font-weight:800;font-size:13px;
+    padding:9px 16px;border-radius:999px;cursor:pointer;box-shadow:0 5px 14px rgba(255,158,192,.4)}
+  .ph.p1{background:linear-gradient(150deg,#ffe3ee,#fff8e6)}
+  .ph.p2{background:linear-gradient(150deg,#fff6d9,#e9f6ff)}
+  .ph.p3{background:linear-gradient(150deg,#e3f3ff,#ffeef5)}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .g-item{background:#fff;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);position:relative}
+  .g-item img{width:100%;height:140px;object-fit:cover;display:block;cursor:zoom-in}
+  .g-item .gn{padding:9px 11px;font-size:12.5px;line-height:1.4}
+  .g-item .del-btn{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.92)}
+  .g-ph{height:140px;display:flex;align-items:center;justify-content:center;font-size:38px;background:linear-gradient(150deg,#ffe3ee,#e3f3ff)}
+  .drop-preview{margin-top:10px;text-align:center;color:var(--ink-soft);font-size:13px;font-weight:700}
+  .drop-preview img{max-width:220px;border-radius:14px;margin-top:6px;box-shadow:var(--shadow)}
+
+  /* ------- app extras: самочувствие, недели списком, имена ------- */
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 12px}
+  .chip{border:2px solid #f0e6f5;background:#fff;border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink-soft)}
+  .chip.on{background:linear-gradient(90deg,var(--pink),var(--blue));color:#fff;border-color:transparent}
+  .week-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid transparent;
+    border-radius:16px;padding:10px 13px;margin-bottom:8px;cursor:pointer;font:inherit;box-shadow:0 3px 10px rgba(190,140,180,.08);color:var(--ink)}
+  .week-row:active{transform:scale(.98)}
+  .week-row.active{border-color:var(--pink-d);background:linear-gradient(135deg,#ffe3ee,#e3f3ff)}
+  .week-row .we{font-size:30px;flex:0 0 auto}
+  .week-row .wt{flex:1;min-width:0}
+  .week-row .wt b{font-size:14.5px}
+  .week-row .wt span{display:block;font-size:12.5px;color:var(--ink-soft);line-height:1.35;margin-top:1px}
+  .name-card{text-align:center;background:radial-gradient(circle at 35% 25%,#fff,#ffe3ee 60%,#e3f3ff);border-radius:24px;
+    padding:28px 16px;margin:14px 0 4px;box-shadow:var(--shadow)}
+  .name-card .nbig{font-size:38px;font-weight:900;background:linear-gradient(90deg,var(--pink-d),var(--blue-d));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .fav-chip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:2px solid var(--pink-soft);border-radius:999px;
+    padding:7px 7px 7px 14px;margin:0 7px 8px 0;font-weight:800;font-size:14px;box-shadow:0 3px 10px rgba(190,140,180,.10)}
+  .fav-chip button{border:0;cursor:pointer;font:inherit;font-size:12px;font-weight:800;border-radius:999px;padding:5px 10px;background:linear-gradient(90deg,var(--pink),#ffb3c9);color:#7a1e40}
+  .fav-chip .x{background:#ffe9e9;color:#b03a5b;padding:5px 9px}
+  /* ------- misc ------- */
+  .disclaimer{font-size:12px;color:var(--ink-soft);text-align:center;line-height:1.6;padding:6px 14px 0}
+  #toast{pointer-events:none;position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:#4a3f55;color:#fff;font-weight:700;font-size:14px;
+    padding:13px 22px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.25);transition:.35s;z-index:200;max-width:90vw;text-align:center;opacity:0}
+  #toast.show{transform:translate(-50%,0);opacity:1}
+  #lightbox{position:fixed;inset:0;background:rgba(40,25,50,.9);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:300;padding:18px}
+  #lightbox.show{display:flex}
+  #lightbox img{max-width:100%;max-height:78vh;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  #lightbox .cap{color:#fff;font-weight:700;margin-top:12px;text-align:center;font-size:15px}
+  #lightbox .close-x{position:absolute;top:14px;right:16px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:19px;cursor:pointer;font-weight:800}
+  .empty-msg{background:#fff;border-radius:16px;padding:18px;text-align:center;color:var(--ink-soft);font-size:14px;line-height:1.5}
+  .flower-divider{text-align:center;letter-spacing:8px;opacity:.55;margin:4px 0 14px;font-size:13px}
+
+/* ================= ВАРИАНТ 2: строгий дизайн на весь экран ================= */
+body{background:#f5f3f7}
+.wrap{max-width:1180px;padding:18px 18px 110px}
+header.top{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:16px;text-align:left;padding:14px 2px 10px}
+header.top .flower{display:none}
+header.top h1{grid-column:1;grid-row:1;margin:0;font-size:27px;background:none;color:#3a3348;-webkit-text-fill-color:#3a3348}
+header.top .subtitle{grid-column:1;grid-row:2;margin:2px 0 0}
+header.top .preg-chip{grid-column:2;grid-row:2;margin:6px 0 0;justify-self:end}
+.mode-btn{grid-column:2;grid-row:1;justify-self:end;width:auto;margin:0;padding:10px 18px;font-size:14px;font-weight:700;
+  background:#fff;color:#b8325f;border:2px solid #eec3d4;box-shadow:0 2px 8px rgba(62,52,84,.07)}
+.mode-btn.to-period{color:#2f6f9e;border-color:#bfd9ee;background:#fff}
+.card{background:#fff;border:1px solid #e7e1ee;box-shadow:0 2px 12px rgba(62,52,84,.06)}
+.stat.pink,.stat.blue,.stat.yellow,.stat.lav{background:#fff}
+.stat.pink{border-top:4px solid #f2a9c4}.stat.blue{border-top:4px solid #9ec9ec}
+.stat.yellow{border-top:4px solid #f5d76e}.stat.lav{border-top:4px solid #c4b5e8}
+.btn{background:#c93a6b;color:#fff;box-shadow:none}
+.btn.blue{background:#3d7ea6;color:#fff}
+.btn.yellow{background:#d9a400;color:#fff}
+.btn:active{transform:scale(.98)}
+.tab.active{background:#c93a6b;box-shadow:none}
+.hero-preg{background:#fdf1f6;border:1px solid #f0cdde}
+.cal-day.is-period{background:#f7b8cb}
+.cal-day.is-pred{background:repeating-linear-gradient(45deg,#fdeef4,#fdeef4 6px,#fff 6px,#fff 12px)}
+.cal-day.is-fertile{background:#fdf3cd}
+.cal-day.is-ov{background:#ffe3c2}
+nav.tabbar{width:min(1180px,100%);background:#fff;border-top:1px solid #e7e1ee;box-shadow:0 -4px 18px rgba(62,52,84,.10)}
+@media(min-width:920px){
+  .wrap{padding-bottom:40px}
+  nav.tabbar{position:sticky;top:12px;left:auto;transform:none;bottom:auto;width:100%;border:1px solid #e7e1ee;
+    border-radius:999px;box-shadow:0 4px 18px rgba(62,52,84,.08);padding:6px;margin-bottom:18px}
+  .tabbar .tab{flex:0 0 auto;padding:11px 24px;font-size:14px;line-height:1}
+  .tabbar .tab br{display:none}
+  #sec-calendar.active{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
+  #sec-calendar #storageWarn{grid-column:1/-1}
+  #sec-calendar #statsRow{grid-column:1/-1;margin-bottom:0}
+  header.top h1{font-size:32px}
+}
+</style>
+</head>
+<body>
+<noscript><div style="background:#ffe3ee;padding:18px;text-align:center;font-weight:700">🌸 Для работы календаря нужен включённый JavaScript. Если вы видите это сообщение — откройте сайт в обычном браузере (не во встроенном предпросмотре).</div></noscript>
+<div class="wrap">
+
+  <header class="top">
+    <div class="flower">🌸 🌷 🌼 🌸 🌷</div>
+    <h1>Нежный календарь</h1>
+    <p class="subtitle">месячные • таблетки • беременность • схватки • УЗИ <span id="jsAlive" style="display:none;color:#2e9e62;font-weight:800">· ✓ сайт работает</span></p>
+    <div class="preg-chip" id="pregChip">🤰</div>
+    <button type="button" id="modeToggle" class="mode-btn">🤰 Я беременна</button>
+  </header>
+
+  <nav class="tabbar" id="tabbarPeriod">
+    <button class="tab active" data-tab="calendar">📅<br>Цикл</button>
+    <button class="tab" data-tab="pills">💊<br>Таблетки</button>
+    <button class="tab" data-tab="sex">💕<br>Интим</button>
+    <button class="tab" data-tab="relief">🌸<br>Помощь</button>
+  </nav>
+  <nav class="tabbar" id="tabbarPreg" style="display:none">
+    <button class="tab active" data-tab="preg">🤰<br>Недели</button>
+    <button class="tab" data-tab="contr">⏱<br>Схватки</button>
+    <button class="tab" data-tab="us">🖼<br>УЗИ</button>
+    <button class="tab" data-tab="profile">📋<br>Анкета</button>
+    <button class="tab" data-tab="names">🎲<br>Имя</button>
+  </nav>
+
+  <!-- ============ CALENDAR ============ -->
+  <section class="page active" id="sec-calendar">
+    <div class="warn-card" id="storageWarn" style="display:none;margin-bottom:12px">🔔 Вы смотрите <b>предпросмотр</b>: всё работает, но после закрытия этого окна записи не сохранятся. Чтобы календарь запоминал всё надолго, <b>скачайте файл</b> (кнопка загрузки сверху) и откройте его в браузере телефона или компьютера.</div>
+    <div class="stats" id="statsRow"></div>
+
+    <div class="card">
+      <div class="cal-head">
+        <button class="navbtn" id="calPrev" title="Прошлый месяц">‹</button>
+        <h2 id="calTitle"></h2>
+        <button class="navbtn" id="calNext" title="Следующий месяц">›</button>
+      </div>
+      <div style="text-align:center;margin-bottom:10px"><button class="btn ghost" id="calToday" style="padding:7px 16px;font-size:13px">Сегодня</button></div>
+      <div class="cal-dow"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="legend">
+        <span><i style="background:#ffb7c9"></i>месячные</span>
+        <span><i style="background:repeating-linear-gradient(45deg,#ffe3ee,#ffe3ee 3px,#fff 3px,#fff 6px);border:1px solid #ffc2d4"></i>прогноз месячных</span>
+        <span><i style="background:#fff3bf"></i>фертильные дни</span>
+        <span><i style="background:#ffd6a5"></i>овуляция</span>
+        <span>💗 половой акт</span><span>💊 таблетка</span><span>📝 заметка</span>
+      </div>
+      <p class="hint" style="margin-top:10px">👆 Нажмите на день — откроются действия: отметить месячные, овуляцию, таблетку, половой акт и заметку.</p>
+    </div>
+
+    <div class="card" id="selDayCard"></div>
+
+    <div class="card">
+      <h3>🗓 Ближайшие месячные (прогноз)</h3>
+      <p class="hint">Рассчитано по вашему циклу. Прогноз не является медицинской гарантией — отмечайте начало месячных вовремя, и календарь станет точнее.</p>
+      <div class="next-periods" id="nextPeriods"></div>
+      <div class="form-grid" style="margin-top:16px">
+        <div><label class="flabel" for="cycleLen">Длина цикла, дней</label>
+          <select id="cycleLen"></select></div>
+        <div><label class="flabel" for="periodLen">Длительность месячных, дней</label>
+          <select id="periodLen"></select></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>⚙️ Данные</h3>
+      <p class="hint">Календарь полностью пустой — отмечайте свои дни сами, нажав на нужную дату. Все записи хранятся только в вашем браузере. Кнопка ниже удаляет всё и начинает с чистого листа.</p>
+      <button class="btn danger" id="resetBtn">Очистить все данные</button>
+    </div>
+  </section>
+
+  <!-- ============ RELIEF ============ -->
+  <section class="page" id="sec-relief">
+    <div class="card" style="background:linear-gradient(140deg,#ffe3ee,#fff6d9)">
+      <h2>🌸 Помощь при болезненных месячных</h2>
+      <p class="hint" style="margin-bottom:0">Массаж живота, упражнения и простые советы, чтобы боль отступила. Всё делаем мягко, без героизма.</p>
+    </div>
+
+    <div class="card">
+      <h3>▶️ Практика по шагам — с таймером</h3>
+      <p class="hint">Выберите программу и нажимайте «Начать»: таймер сам подскажет, когда переходить дальше, а телефон легонько вибрирует.</p>
+      <div class="rowbtns" style="margin:0 0 14px">
+        <button type="button" class="btn" data-program="massage">🤲 Массаж живота</button>
+        <button type="button" class="btn blue" data-program="yoga">🧘 Упражнения</button>
+        <button type="button" class="btn yellow" data-program="breath">🫁 Дыхание от боли</button>
+      </div>
+      <div class="info-box baby" style="text-align:center">
+        <div style="font-size:13px;font-weight:800;color:var(--blue-d)" id="prProgName">🤲 Массаж живота</div>
+        <div style="font-size:22px;font-weight:900;margin:6px 0 2px" id="prTitle">Подготовка</div>
+        <p id="prDesc" style="margin:4px 0 8px">Лягте на спину, подложите подушку под колени и согрейте ладони, потерев их друг о друга.</p>
+        <div style="font-size:42px;font-weight:900;color:var(--pink-d)" id="prTime">0:40</div>
+        <div class="hint" id="prStep" style="margin:0">Шаг 1 из 6</div>
+      </div>
+      <div class="rowbtns" style="justify-content:center">
+        <button type="button" class="btn ghost" id="prPrev">‹ Назад</button>
+        <button type="button" class="btn big" id="prToggle">▶ Начать</button>
+        <button type="button" class="btn ghost" id="prNext">Дальше ›</button>
+      </div>
+      <p class="hint" style="text-align:center;margin-bottom:0">Если упражнение усиливает боль — остановитесь и просто полежите.</p>
+    </div>
+
+    <div class="card">
+      <h3>🤲 Массаж живота при месячных — по шагам</h3>
+      <ol style="margin:6px 0 0;padding-left:22px;line-height:1.6;font-size:14.5px">
+        <li><b>Подготовка (1 мин):</b> лечь на спину, колени согнуты или под ними подушка, ладони тёплые. Можно нанести немного тёплого масла на живот.</li>
+        <li><b>Круговой массаж (2–3 мин):</b> ладонью по часовой стрелке вокруг пупка, медленно и мягко, без сильного нажима. Движения уменьшают спазм.</li>
+        <li><b>Поглаживания вниз (1–2 мин):</b> обеими руками сверху вниз — от рёбер к низу живота, выдыхая на каждом движении.</li>
+        <li><b>Точки (2 мин):</b> круговыми движениями массируйте область примерно на 4 см ниже пупка, а затем бока внизу живота — там, где яичники. Без боли, только приятное тепло.</li>
+        <li><b>Поясница (2 мин):</b> кулаками или основанием ладоней круговыми движениями разогрейте поясницу и крестец.</li>
+        <li><b>Финал (1 мин):</b> обе ладони на низ живота, дышите медленно: вдох на 4 счёта, выдох на 6. Представляйте, как уходит напряжение.</li>
+      </ol>
+      <p class="hint" style="margin-top:10px;margin-bottom:0">⚠️ Не массируйте живот при высокой температуре, острой внезапной боли, сомнении на беременность и сразу после еды (подождите 1–1,5 часа).</p>
+    </div>
+
+    <div class="card">
+      <h3>🧘 Упражнения, которые снимают боль</h3>
+      <div class="info-2col">
+        <div class="info-box baby"><h4>👶 Поза ребёнка</h4><p style="margin:0">На коленях, лоб опущен на пол или подушку, руки вытянуты вперёд («ушки» вдоль пола). Дышать глубоко 1–2 минуты. Расслабляет живот и поясницу.</p></div>
+        <div class="info-box mom"><h4>🐈 Кошка–корова</h4><p style="margin:0">На четвереньках: на вдохе прогнуть спину вниз («корова»), на выдохе выгнуть дугой вверх («кошка»). 8–10 медленных повторов — убирает спазм и тяжесть.</p></div>
+        <div class="info-box mom"><h4>🐍 Сфинкс</h4><p style="margin:0">Лёжа на животе, упереться на предплечья и мягко приподнять грудь. Не прогибаться сильно! 30–60 секунд, расслабить живот.</p></div>
+        <div class="info-box baby"><h4>🔄 Скручивание лёжа</h4><p style="margin:0">На спине согнуть колени и положить оба колена вбок, руки — в стороны. По 30 секунд на каждую сторону. Снимает тянущую боль в пояснице.</p></div>
+        <div class="info-box baby"><h4>🧱 Ноги на стену</h4><p style="margin:0">Лёжа на спине, ноги поднять на стену под прямым углом. 3–5 минут спокойного дыхания. Помогает от тяжести и вздутия внизу живота.</p></div>
+        <div class="info-box mom"><h4>🚶 Прогулка</h4><p style="margin:0">10–15 минут неспешной ходьбы усиливают кровообращение в тазу, и боль часто стихает сама. Лучше, чем лежать весь день.</p></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>💡 Простые советы, чтобы боль было легче переносить</h3>
+      <ul style="margin:6px 0 0;padding-left:20px;line-height:1.6;font-size:14.5px">
+        <li><b>Тепло:</b> грелка или тёплая пелёнка на низ живота на 15–20 минут (не горячая и не на голую кожу!), тёплый душ или ванна.</li>
+        <li><b>Вода и чай:</b> пить достаточно воды, тёплый травяной чай (ромашка, мята, имбирь) вместо кофе — кофеин усиливает спазмы.</li>
+        <li><b>Еда:</b> магний из орехов, бананов и тёмного шоколада помогает мышцам расслабиться. Меньше соли и сахара в дни перед месячными — меньше вздутия.</li>
+        <li><b>Сон:</b> 8 часов сна заметно снижают чувствительность к боли.</li>
+        <li><b>Одежда:</b> свободная, ничего не сдавливает живот и поясницу.</li>
+        <li><b>Обезболивающие:</b> только те, что назначил врач или указаны в инструкции к вашим препаратам. Не превышайте дозу.</li>
+      </ul>
+    </div>
+
+    <div class="warn-card">
+      🚨 <b>Сразу к врачу, если:</b> боль внезапно стала очень сильной и не похожей на обычную; кровотечение такое, что прокладка/тампон протекают за час (и так несколько часов); температура выше 38°; кружится голова или вы упали в обморок; выделения с неприятным запахом; месячные задерживаются, а тест на беременность положительный. Это не «просто месячные» — нужна помощь врача.
+    </div>
+  </section>
+
+  <!-- ============ PILLS ============ -->
+  <section class="page" id="sec-pills">
+    <div class="card">
+      <h2>💊 Таблетки и витамины</h2>
+      <p class="hint">Добавляйте препараты по названию, с дозировкой и временем приёма. Каждый день отмечайте, что принято.</p>
+      <form id="pillForm">
+        <div class="form-grid">
+          <div class="full"><label class="flabel" for="pName">Название таблетки *</label>
+            <input id="pName" required placeholder="Например: Фолиевая кислота, Марвелон, Витамин D…"></div>
+          <div><label class="flabel" for="pDose">Дозировка</label>
+            <input id="pDose" placeholder="400 мкг, 1 таблетка"></div>
+          <div><label class="flabel" for="pTime">Время приёма</label>
+            <input id="pTime" type="time" value="09:00"></div>
+          <div class="full"><label class="flabel" for="pColor">Цвет плашки</label>
+            <select id="pColor">
+              <option value="#ffe3ee">🌸 Розовый</option>
+              <option value="#e3f3ff">🦋 Голубой</option>
+              <option value="#fff6d9">🍋 Светло-жёлтый</option>
+              <option value="#e6f8ee">🌿 Мятный</option>
+              <option value="#efe9ff">💜 Сиреневый</option>
+              <option value="#ffe9d6">🍑 Персиковый</option>
+            </select></div>
+        </div>
+        <div class="rowbtns"><button class="btn" type="button" id="pillAddBtn">＋ Добавить таблетку</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3 id="todayIntakeTitle">Сегодня</h3>
+      <div id="todayIntake"></div>
+    </div>
+
+    <div class="card">
+      <h3>Мои препараты</h3>
+      <div id="pillList"></div>
+      <p class="hint" style="margin-top:14px">📋 Приём за последние 7 дней:</p>
+      <div class="week-strip" id="pillWeek"></div>
+    </div>
+  </section>
+
+  <!-- ============ SEX ============ -->
+  <section class="page" id="sec-sex">
+    <div class="warn-card" id="sexRisk" style="display:none"></div>
+    <div class="card">
+      <h2>💕 Половая жизнь</h2>
+      <p class="hint">Отмечайте каждый акт: сколько раз, была ли эякуляция внутри или прерванный акт, была ли защита. Это поможет календарю подсказать про фертильные дни.</p>
+      <form id="sexForm">
+        <div class="form-grid">
+          <div><label class="flabel" for="sDate">Дата</label><input id="sDate" type="date"></div>
+          <div><label class="flabel" for="sProt">Предохранение</label>
+            <select id="sProt">
+              <option value="none">Без защиты</option>
+              <option value="condom">Презерватив</option>
+              <option value="withdrawn">Прерванный акт</option>
+              <option value="pill">Гормональные таблетки / ОК</option>
+              <option value="other">Другое</option>
+            </select></div>
+          <div class="full">
+            <div class="counter">
+              <div class="cl">Сколько раз был половой акт<small>количество актов за этот день</small></div>
+              <div class="ctrl"><button type="button" class="minus" data-field="sActs" data-delta="-1">−</button>
+              <input id="sActs" type="number" min="0" max="30" value="1" readonly>
+              <button type="button" class="plus" data-field="sActs" data-delta="1">＋</button></div>
+            </div>
+          </div>
+          <div>
+            <div class="counter">
+              <div class="cl">Мужчина кончил внутрь<small>раз</small></div>
+              <div class="ctrl"><button type="button" class="minus" data-field="sInside" data-delta="-1">−</button>
+              <input id="sInside" type="number" min="0" max="30" value="0" readonly>
+              <button type="button" class="plus" data-field="sInside" data-delta="1">＋</button></div>
+            </div>
+          </div>
+          <div>
+            <div class="counter">
+              <div class="cl">Кончил снаружи / прервал<small>раз</small></div>
+              <div class="ctrl"><button type="button" class="minus" data-field="sOutside" data-delta="-1">−</button>
+              <input id="sOutside" type="number" min="0" max="30" value="0" readonly>
+              <button type="button" class="plus" data-field="sOutside" data-delta="1">＋</button></div>
+            </div>
+          </div>
+          <div class="full"><label class="flabel" for="sNote">Заметка (необязательно)</label>
+            <input id="sNote" placeholder="Например: вечером, после душа…"></div>
+        </div>
+        <p class="hint" id="sexTotalHint" style="margin-top:12px;font-weight:700;color:var(--pink-d)"></p>
+        <div class="rowbtns"><button class="btn" type="button" id="sexSaveBtn">💾 Сохранить запись</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>📊 В этом месяце</h3>
+      <div id="sexStats"></div>
+    </div>
+
+    <div class="card">
+      <h3>История</h3>
+      <div id="sexList"></div>
+    </div>
+  </section>
+
+  <!-- ============ PREGNANCY ============ -->
+  <section class="page" id="sec-preg">
+    <div id="pregEmpty">
+      <div class="hero-preg">
+        <div class="big-ico">🤰🌸</div>
+        <h2>Я беременна!</h2>
+        <p class="hint" style="max-width:520px;margin:6px auto 14px">Нажмите кнопку ниже — и календарь превратится в приложение для беременных: акушерский и эмбриональный срок, размер малыша по неделям «какой фрукт», что делать на каждом сроке, скрининги и многое другое.</p>
+        <button class="btn big" id="goPregBtn">💗 Я беременна</button>
+      </div>
+      <div class="card" id="pregFormCard" style="display:none">
+        <h3>Когда начался ваш срок?</h3>
+        <p class="hint">Укажите первый день последних месячных — по нему считаются акушерские недели и дата родов. Если известна дата зачатия (овуляции) — укажите её, посчитаем и эмбриональный срок.</p>
+        <form id="pregForm">
+          <div class="form-grid">
+            <div><label class="flabel" for="pregLmp">Первый день последних месячных *</label><input id="pregLmp" type="date" required></div>
+            <div><label class="flabel" for="pregCycle">Ваш цикл, дней</label><select id="pregCycle"></select></div>
+            <div class="full"><label class="flabel" for="pregConc">Дата зачатия / овуляции (если известна)</label><input id="pregConc" type="date"></div>
+          </div>
+          <div class="rowbtns">
+            <button class="btn" type="button" id="pregSubmitBtn">✅ Подтвердить беременность</button>
+            <button class="btn ghost" type="button" id="pregCancelForm">Отмена</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="pregDash" style="display:none">
+      <div class="preg-grid">
+        <div class="card" style="text-align:center">
+          <h3>✨ Ваш срок сегодня</h3>
+          <div class="week-circle">
+            <div class="w1" id="pregWeekBig">—</div>
+            <div class="w2" id="pregWeekSub">акушерский срок</div>
+          </div>
+          <div id="pregKvs" style="text-align:left;margin-top:8px"></div>
+          <div class="rowbtns" style="justify-content:center">
+            <button class="btn blue" id="pregEditBtn">✏️ Изменить даты</button>
+            <button class="btn ghost" id="pregResetBtn">Сбросить беременность</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>🍓 Размер малыша сейчас</h3>
+          <div class="fruit-hero" id="pregFruitNow"></div>
+          <div class="progress"><i id="pregProgress" style="width:0%"></i></div>
+          <div class="hint" id="pregProgressLbl" style="text-align:center;margin:4px 0 0"></div>
+          <div class="tri-bar">
+            <div style="background:#ffc2d4;flex:1.4">1 триместр<br>1–13 нед</div>
+            <div style="background:#ffe08a;flex:1.5">2 триместр<br>14–27 нед</div>
+            <div style="background:#bfe6ff">3 триместр<br>28–40 нед</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🍍 Малыш по неделям — с каким фруктом сравнить?</h2>
+      <p class="hint">Выберите неделю — покажем размер, вес, что уже умеет малыш, что чувствует мама и что нужно делать на этом сроке. Жёлтая неделя — ваша текущая.</p>
+      <div class="week-scroll" id="weekScroll"></div>
+      <div id="weekDetail"></div>
+    </div>
+
+    <div class="card">
+      <h3>📅 Календарь беременности — все недели с 0-й</h3>
+      <p class="hint">Как растёт малыш и что он уже умеет на каждой неделе. Нажмите неделю, чтобы открыть подробности и список дел.</p>
+      <div id="weeksList"></div>
+    </div>
+
+    <div class="card">
+      <h3>🗓 Визиты и анализы</h3>
+      <p class="hint">Записывайте приёмы у врача, скрининги и анализы, чтобы не забыть.</p>
+      <form id="appForm">
+        <div class="form-grid">
+          <div><label class="flabel" for="appDate">Дата</label><input id="appDate" type="date"></div>
+          <div><label class="flabel" for="appTitle">Что</label><input id="appTitle" required placeholder="Например: УЗИ, анализы, приём акушера"></div>
+          <div class="full"><label class="flabel" for="appNote">Заметка</label><input id="appNote" placeholder="Кабинет, врач, что взять с собой…"></div>
+        </div>
+        <div class="rowbtns"><button class="btn yellow" type="button" id="appAddBtn">＋ Добавить в план</button></div>
+      </form>
+      <ul class="mini-list" id="appList"></ul>
+    </div>
+
+    <div class="tri-cards">
+      <div class="tri-card t1">
+        <h3>🌸 1 триместр (1–13 нед)</h3>
+        <ul>
+          <li>Встать на учёт к акушеру до 12-й недели</li>
+          <li>Фолиевая кислота — по назначению врача</li>
+          <li>Общие анализы крови и мочи, группа и резус-фактор</li>
+          <li><b>1-й скрининг УЗИ в 11–13 недель</b> + биохимия</li>
+          <li>Без алкоголя и курения, больше отдыха</li>
+          <li>Фото УЗИ — во вкладке «🖼 УЗИ»</li>
+        </ul>
+      </div>
+      <div class="tri-card t2">
+        <h3>🍋 2 триместр (14–27 нед)</h3>
+        <ul>
+          <li><b>2-й скрининг УЗИ в 18–21 неделю</b> — анатомия малыша</li>
+          <li>Повторные анализы по графику врача</li>
+          <li>Глюкозотолерантный тест в 24–28 недель</li>
+          <li>Лёгкая гимнастика для беременных, прогулки</li>
+          <li>Первые шевеления обычно в 18–22 недели</li>
+          <li>При отрицательном резусе — антирезусный иммуноглобулин в 28 нед (по назначению)</li>
+        </ul>
+      </div>
+      <div class="tri-card t3">
+        <h3>🦋 3 триместр (28–40 нед)</h3>
+        <ul>
+          <li><b>3-й скрининг УЗИ в 28–32 недели</b> (по назначению)</li>
+          <li>КТГ плода с ~32 недель по рекомендации</li>
+          <li>Считать шевеления: обычно ≥ 10 за день</li>
+          <li>Собрать сумку в роддом к 36–38 неделям</li>
+          <li>Выбрать роддом и врача</li>
+          <li>Таймер схваток — во вкладке «⏱ Схватки»</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROFILE ============ -->
+  <section class="page" id="sec-profile">
+    <div class="card">
+      <h2>📋 Анкета беременности</h2>
+      <p class="hint">Заполните один раз: имена, фамилия, роддом и врач пригодятся для документов и подбора имени малышу.</p>
+      <div id="profSummary"></div>
+      <div class="kv"><span>📆 Срок сейчас и предполагаемая дата родов</span><b id="profDue">—</b></div>
+      <form id="profileForm" style="margin-top:14px">
+        <div class="form-grid">
+          <div><label class="flabel" for="profMomName">Ваше имя</label><input id="profMomName" placeholder="Например: Анна"></div>
+          <div><label class="flabel" for="profMomSurname">Ваша фамилия</label><input id="profMomSurname" placeholder="Например: Иванова"></div>
+          <div><label class="flabel" for="profMomMiddle">Ваше отчество</label><input id="profMomMiddle" placeholder="Необязательно"></div>
+          <div><label class="flabel" for="profAge">Ваш возраст</label><input id="profAge" type="number" min="10" max="60" placeholder="Лет"></div>
+          <div><label class="flabel" for="profPartnerName">Имя партнёра</label><input id="profPartnerName" placeholder="Например: Дмитрий"></div>
+          <div><label class="flabel" for="profPartnerSurname">Фамилия партнёра</label><input id="profPartnerSurname" placeholder="Например: Иванов"></div>
+          <div><label class="flabel" for="profBabySurname">Фамилия малыша при рождении</label><input id="profBabySurname" placeholder="Как у папы / как у мамы / своя"></div>
+          <div><label class="flabel" for="profGender">Пол малыша</label>
+            <select id="profGender"><option value="unknown">Пока не знаем</option><option value="girl">Девочка 👧</option><option value="boy">Мальчик 👦</option></select></div>
+          <div class="full"><label class="flabel" for="profChosenName">Как вы уже решили назвать ребёнка?</label><input id="profChosenName" placeholder="Можно выбрать в игре «🎲 Имя» ниже"></div>
+          <div><label class="flabel" for="profCity">Город</label><input id="profCity" placeholder="Ваш город"></div>
+          <div><label class="flabel" for="profHospital">Роддом</label><input id="profHospital" placeholder="Название / адрес"></div>
+          <div><label class="flabel" for="profDoctor">Ваш врач</label><input id="profDoctor" placeholder="ФИО врача (если есть)"></div>
+          <div><label class="flabel" for="profBlood">Группа крови</label>
+            <select id="profBlood"><option value="">Не знаю</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+          <div><label class="flabel" for="profRh">Резус-фактор</label>
+            <select id="profRh"><option value="">Не знаю</option><option>+</option><option>−</option></select></div>
+          <div class="full"><label class="flabel" for="profNote">Аллергии, особенности, заметки</label><input id="profNote" placeholder="Например: аллергия на пенициллин, хочу партнёрские роды…"></div>
+        </div>
+        <div class="rowbtns"><button type="button" class="btn" id="profileSaveBtn">💾 Сохранить анкету</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ NAMES GAME ============ -->
+  <section class="page" id="sec-names">
+    <div class="card">
+      <h2>🎲 Игра: подбор имени малышу</h2>
+      <p class="hint">Нажимайте кубик — выпадет имя со значением. Понравилось — жмите сердечко, нет — крутите дальше!</p>
+      <div class="form-grid">
+        <div><label class="flabel" for="ngGender">Пол</label>
+          <select id="ngGender"><option value="any">Любой 🎲</option><option value="f">Девочка 👧</option><option value="m">Мальчик 👦</option></select></div>
+        <div><label class="flabel" for="ngStyle">Стиль имени</label>
+          <select id="ngStyle"><option value="any">Любой</option><option value="classic">Классика</option><option value="gentle">Мягкие, нежные</option><option value="modern">Современные</option><option value="rare">Редкие</option></select></div>
+        <div><label class="flabel" for="ngLetter">Первая буква (необязательно)</label><input id="ngLetter" maxlength="1" placeholder="Например: А"></div>
+        <div><label class="flabel" for="ngSurname">Фамилия для проверки сочетания</label><input id="ngSurname" placeholder="Например: Иванова"></div>
+        <div class="full"><label class="flabel" for="ngPatronymic">Отчество малыша</label><input id="ngPatronymic" placeholder="Например: Дмитриевна или Иванович"></div>
+      </div>
+      <div id="ngCard" class="name-card"></div>
+      <div class="rowbtns" style="justify-content:center">
+        <button type="button" class="btn big" id="ngNextBtn">🎲 Другое имя</button>
+        <button type="button" class="btn big" id="ngFavBtn">❤️ Нравится</button>
+      </div>
+      <div class="rowbtns" style="justify-content:center;margin-top:6px">
+        <button type="button" class="btn ghost" id="ngListBtn">📜 Показать список имён</button>
+      </div>
+      <div id="ngList" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h3>❤️ Избранные имена</h3>
+      <div id="ngFavs"></div>
+    </div>
+  </section>
+
+  <!-- ============ CONTRACTIONS ============ -->
+  <section class="page" id="sec-contr">
+    <div class="card" style="text-align:center">
+      <h2>⏱ Таймер схваток</h2>
+      <p class="hint">Нажмите «Началась схватка» в её начале и «Закончилась» — в конце.<br>Календарь сам посчитает длительность и интервалы.</p>
+      <div class="contr-circle" id="contrCircle">
+        <div class="ct" id="contrTimer">00:00</div>
+        <div class="cs" id="contrStatus">Нажмите кнопку, когда начнётся схватка</div>
+      </div>
+      <div class="rowbtns" style="justify-content:center">
+        <button class="btn big" id="btnStartContr">▶ Началась схватка</button>
+        <button class="btn big blue" id="btnStopContr" style="display:none">■ Закончилась</button>
+      </div>
+      <div class="contr-stats">
+        <div class="cs2"><b id="contrCount">0</b><span>схваток всего</span></div>
+        <div class="cs2"><b id="contrAvgDur">—</b><span>средняя длительность</span></div>
+        <div class="cs2"><b id="contrAvgInt">—</b><span>средний интервал</span></div>
+      </div>
+      <div class="warn-card" id="contrAdvice" style="display:none;text-align:left;margin-top:16px;margin-bottom:0"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <h3 style="margin:0">История схваток</h3>
+        <button class="btn ghost" id="contrClear" style="padding:8px 14px;font-size:13px">Очистить историю</button>
+      </div>
+      <div id="contrList" style="margin-top:12px"></div>
+      <p class="hint" style="margin-top:12px">📏 «Правило 5-1-1»: схватки каждые 5 минут, длятся около минуты, и так уже час — обычно это сигнал ехать в роддом. Всё равно лучше заранее уточнить у своего врача.</p>
+    </div>
+  </section>
+
+  <!-- ============ ULTRASOUND ============ -->
+  <section class="page" id="sec-us">
+    <div class="card">
+      <h2>🖼 Фото УЗИ по скринингам</h2>
+      <p class="hint">Нажмите «Добавить фото» на нужном скрининге или загрузите снимок через форму ниже. Фото сохраняются в браузере и будут лежать в вашей галерее беременности.</p>
+      <div class="screen-cards" id="screenCards"></div>
+    </div>
+
+    <div class="card">
+      <h3>＋ Добавить фото УЗИ вручную</h3>
+      <form id="usForm">
+        <div class="form-grid">
+          <div><label class="flabel" for="usTitle">Скрининг / название</label>
+            <select id="usTitle">
+              <option value="screen1">1-й скрининг (11–13 нед)</option>
+              <option value="screen2">2-й скрининг (18–21 нед)</option>
+              <option value="screen3">3-й скрининг (28–32 нед)</option>
+              <option value="custom">Другое УЗИ</option>
+            </select></div>
+          <div><label class="flabel" for="usDate">Дата УЗИ</label><input id="usDate" type="date"></div>
+          <div class="full"><label class="flabel" for="usFile">Фото снимка</label>
+            <input id="usFile" type="file" accept="image/*">
+            <div class="drop-preview" id="usPreview"></div></div>
+          <div class="full"><label class="flabel" for="usNote">Заметка</label>
+            <input id="usNote" placeholder="Например: вес малыша 320 г, всё отлично 🌸"></div>
+        </div>
+        <div class="rowbtns"><button class="btn" type="button" id="usSaveBtn">💾 Сохранить фото</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>🗂 Галерея УЗИ</h3>
+      <div id="usGallery"></div>
+    </div>
+  </section>
+
+  <div class="flower-divider">🌸 🌷 🌼 🌸 🌷 🌼 🌸</div>
+  <p class="disclaimer">Приложение — ваш личный дневник и подсказка, а не медицинская консультация.<br>
+  Сроки, размеры и прогнозы приблизительные. По всем вопросам обращайтесь к врачу. 💗</p>
+</div>
+
+<div id="toast"></div>
+<div id="lightbox">
+  <button class="close-x" id="lbClose">✕</button>
+  <img id="lbImg" alt="Фото УЗИ">
+  <div class="cap" id="lbCap"></div>
+</div>
+
+<script>
+"use strict";
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const KEY = "nezhny_calendar_v2";
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function pad(n){ return String(n).padStart(2,"0"); }
+function isoOf(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function parseISO(s){ if(!s) return null; const p=s.split("-").map(Number); return new Date(p[0],p[1]-1,p[2]); }
+function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function diffDays(a,b){ return Math.round((parseISO(b)-parseISO(a))/86400000); } // b - a
+function todayISO(){ return isoOf(new Date()); }
+function pretty(s){ const d=parseISO(s); if(!d) return "—"; return d.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"}); }
+function prettyShort(s){ const d=parseISO(s); if(!d) return "—"; return d.toLocaleDateString("ru-RU",{day:"numeric",month:"short"}); }
+function fmtDur(ms){ const sec=Math.max(0,Math.round(ms/1000)); return Math.floor(sec/60)+":"+pad(sec%60); }
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2600); }
+
+/* ================= state ================= */
+function emptyState(){
+  return { v:1, periodDays:[], ovulationDays:[], cycleLength:28, periodLength:5, notes:{},
+    pills:[], pillIntake:{}, sex:[], pregnancy:null, weekChecks:{}, appointments:[],
+    ultrasounds:[], contractions:[], currentContraction:null, selectedDate:todayISO(),
+    dayInfo:{}, profile:{}, nameFavorites:[], pregnancyMode:false };
+}
+function seed(){
+  return emptyState(); // чистый старт: никаких демо-данных, всё заполняет сама пользовательница
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ const s = JSON.parse(raw); if(s && s.v===1) return Object.assign(emptyState(), s); }
+  }catch(e){}
+  return null;
+}
+let S = loadState() || seed();
+let _saveWarned = false;
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ if(!_saveWarned){ _saveWarned = true; toast("⚠️ Не удалось сохранить в этом окне (возможно, фото слишком большое или запрещён доступ к хранилищу)"); } }
+}
+
+/* ================= cycle logic ================= */
+function periodStarts(){
+  const set = new Set(S.periodDays); const starts=[];
+  [...set].sort().forEach(d=>{
+    const prev = isoOf(addDays(parseISO(d),-1));
+    if(!set.has(prev)) starts.push(d);
+  });
+  return starts;
+}
+function lastStartISO(){
+  const starts = periodStarts().filter(d=>d<=todayISO());
+  return starts.length ? starts[starts.length-1] : (periodStarts()[0]||null);
+}
+function cycleInfoFor(dateS){ // {cycleStart, ovulation, isFertile, isOv, cycleDay}
+  const ls = lastStartISO(); if(!ls) return null;
+  const diff = diffDays(ls, dateS);
+  const idx = Math.floor(diff / S.cycleLength);
+  const cs = addDays(parseISO(ls), idx*S.cycleLength);
+  const ov = addDays(cs, S.cycleLength-14);
+  const d = parseISO(dateS);
+  const fertile = d>=addDays(ov,-5) && d<=addDays(ov,1);
+  return { cycleStart:isoOf(cs), ovulation:isoOf(ov), isFertile:fertile, isOv:dateS===isoOf(ov), cycleDay:diff-idx*S.cycleLength+1 };
+}
+function nextPeriodISO(){
+  const ls = lastStartISO(); if(!ls) return null;
+  let cand = addDays(parseISO(ls), S.cycleLength);
+  while(isoOf(cand) < todayISO()) cand = addDays(cand, S.cycleLength);
+  return isoOf(cand);
+}
+function phaseForToday(){
+  const t = todayISO();
+  if(S.periodDays.includes(t)) return {label:"Месячные", ico:"🌸"};
+  const ci = cycleInfoFor(t); if(!ci) return {label:"Отметьте начало месячных", ico:"📅"};
+  if(ci.isOv) return {label:"Овуляция ✨", ico:"🌼"};
+  if(ci.isFertile) return {label:"Фертильные дни", ico:"🍋"};
+  if(ci.cycleDay <= S.periodLength) return {label:"Месячные", ico:"🌸"};
+  if(ci.cycleDay < ci.cycleDay) return {label:"", ico:""};
+  const ovDay = S.cycleLength-14+1;
+  if(ci.cycleDay < ovDay) return {label:"Фолликулярная фаза", ico:"🦋"};
+  return {label:"Лютеиновая фаза", ico:"🌙"};
+}
+
+/* ================= самочувствие и вопросы дня ================= */
+const MOODS=[{id:'joy',e:'😄',t:'Радость'},{id:'calm',e:'😌',t:'Спокойно'},{id:'ok',e:'😐',t:'Нормально'},{id:'sad',e:'😢',t:'Грустно'},{id:'angry',e:'😠',t:'Раздражена'},{id:'anxious',e:'😰',t:'Тревожно'},{id:'tired',e:'🥱',t:'Усталость'}];
+const FEELS=[{id:'great',e:'💪',t:'Бодрая'},{id:'good',e:'🙂',t:'Хорошо'},{id:'normal',e:'😐',t:'Норма'},{id:'pain',e:'😖',t:'Болит живот'},{id:'head',e:'🤕',t:'Голова болит'},{id:'sick',e:'🤢',t:'Тошнотит'}];
+const SYMPTOMS=['Боль внизу живота','Спазмы','Боль в пояснице','Вздутие живота','Болит грудь','Головная боль','Тошнота','Раздражительность','Плаксивость','Усталость','Сонливость','Бессонница','Сильный аппетит','Тянет на сладкое','Запор','Диарея'];
+const FLOWS=[{id:'none',t:'Нет месячных'},{id:'spotting',t:'Мажущие'},{id:'light',t:'Слабые'},{id:'normal',t:'Обычные'},{id:'heavy',t:'Обильные'}];
+function moodEmoji(id){ const m=MOODS.find(x=>x.id===id); return m?m.e:""; }
+
+/* ================= navigation ================= */
+let viewYM = (()=>{ const d=parseISO(S.selectedDate)||new Date(); return {y:d.getFullYear(), m:d.getMonth()}; })();
+let previewWeek = null;
+let editingPreg = false;
+
+let currentTab = "calendar";
+document.querySelectorAll(".tabbar .tab").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    currentTab = btn.dataset.tab;
+    document.querySelectorAll(".tabbar .tab").forEach(b=>b.classList.toggle("active", b===btn));
+    document.querySelectorAll("section.page").forEach(p=>p.classList.remove("active"));
+    const sec = $("#sec-"+btn.dataset.tab); if(sec) sec.classList.add("active");
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+});
+function switchTab(name){ const b=document.querySelector(`.tabbar .tab[data-tab="${name}"]`); if(b) b.click(); }
+function applyMode(openTab){
+  const pregMode = !!S.pregnancyMode;
+  $("#tabbarPeriod").style.display = pregMode? "none":"flex";
+  $("#tabbarPreg").style.display = pregMode? "flex":"none";
+  const mb = $("#modeToggle");
+  mb.textContent = pregMode? "🌸 Вернуться к месячным" : "🤰 Я беременна";
+  mb.classList.toggle("to-period", pregMode);
+  $("#pregChip").style.display = (pregMode && S.pregnancy)? "block":"none";
+  switchTab(openTab || (pregMode? "preg":"calendar"));
+}
+function setPregMode(on){
+  S.pregnancyMode = on; save();
+  applyMode(on? "preg":"calendar");
+  if(on && !S.pregnancy){ editingPreg=false; $("#pregFormCard").dataset.open="1"; renderPregnancy(); openPregForm(); }
+  toast(on? "🤰 Режим беременности включён 💗" : "🌸 Режим месячных включён");
+}
+$("#modeToggle").addEventListener("click", ()=> setPregMode(!S.pregnancyMode));
+
+/* ================= stats ================= */
+function renderStats(){
+  const t = todayISO(); const ci = cycleInfoFor(t); const ph = phaseForToday();
+  const np = nextPeriodISO();
+  const ovNext = np ? isoOf(addDays(parseISO(np), -(14))) : null;
+  const daysToNp = np ? diffDays(t,np) : null;
+  const pillsToday = S.pills.length, takenToday = (S.pillIntake[t]||[]).length;
+  $("#statsRow").innerHTML = `
+    <div class="stat pink"><div class="ico">${ph.ico}</div><div class="val">${ph.label}</div><div class="lbl">${ci?("день цикла "+ci.cycleDay):"цикл не задан"}</div></div>
+    <div class="stat blue"><div class="ico">🩷</div><div class="val">${np?prettyShort(np):"—"}</div><div class="lbl">след. месячные ${daysToNp===0?"(сегодня!)":daysToNp?("через "+daysToNp+" дн."):""}</div></div>
+    <div class="stat yellow"><div class="ico">🌼</div><div class="val">${ovNext?prettyShort(ovNext):"—"}</div><div class="lbl">овуляция ~</div></div>
+    <div class="stat lav"><div class="ico">💊</div><div class="val">${takenToday} / ${pillsToday}</div><div class="lbl">таблеток сегодня</div></div>`;
+  // predictions list
+  const npBox = $("#nextPeriods");
+  if(!np){ npBox.innerHTML = `<div class="empty-msg" style="flex:1">Пока нет прогноза. Отметьте первый день месячных в календаре — и здесь появятся даты.</div>`; }
+  else{
+    let html=""; let cur = parseISO(np);
+    for(let i=0;i<3;i++){
+      const startIso = isoOf(cur), endIso = isoOf(addDays(cur, S.periodLength-1));
+      html += `<div class="np ${i===0?'':''}"><b>${prettyShort(startIso)} — ${prettyShort(endIso)}</b><span>${i===0?"ближайшие":("через ≈"+(i*S.cycleLength)+" дн.")}</span></div>`;
+      cur = addDays(cur, S.cycleLength);
+    }
+    npBox.innerHTML = html;
+  }
+}
+
+/* ================= calendar ================= */
+function predictionSets(year, month){
+  const pred=new Set(), fert=new Set(), ov=new Set();
+  const ls = lastStartISO(); if(!ls) return {pred,fert,ov};
+  const lsD = parseISO(ls);
+  for(let k=-14;k<=14;k++){
+    const cs = addDays(lsD, k*S.cycleLength);
+    const o = addDays(cs, S.cycleLength-14);
+    ov.add(isoOf(o));
+    for(let i=-5;i<=1;i++) fert.add(isoOf(addDays(o,i)));
+    if(isoOf(cs) > ls){ for(let i=0;i<S.periodLength;i++) pred.add(isoOf(addDays(cs,i))); }
+  }
+  return {pred,fert,ov};
+}
+function renderCalendar(){
+  const {y,m} = viewYM;
+  const first = new Date(y,m,1);
+  $("#calTitle").textContent = first.toLocaleDateString("ru-RU",{month:"long",year:"numeric"});
+  const offset = (first.getDay()+6)%7;
+  const dim = new Date(y,m+1,0).getDate();
+  const {pred,fert,ov} = predictionSets(y,m);
+  const periodSet = new Set(S.periodDays);
+  const ovManual = new Set(S.ovulationDays);
+  const sexByDate = {}; S.sex.forEach(e=>{ sexByDate[e.date]=(sexByDate[e.date]||0)+e.acts; });
+  let html="";
+  for(let i=0;i<offset;i++) html += `<div class="cal-day empty"></div>`;
+  for(let d=1; d<=dim; d++){
+    const cur = new Date(y,m,d); const s = isoOf(cur);
+    let cls = "cal-day";
+    if(periodSet.has(s)) cls+=" is-period";
+    else if(pred.has(s)) cls+=" is-pred";
+    else if(ov.has(s)||ovManual.has(s)) cls+=" is-ov";
+    else if(fert.has(s)) cls+=" is-fertile";
+    if(s===todayISO()) cls+=" today";
+    if(s===S.selectedDate) cls+=" selected";
+    let dots="";
+    const diTop = S.dayInfo[s];
+    if(diTop && diTop.mood) dots += moodEmoji(diTop.mood);
+    if(sexByDate[s]) dots += "💗";
+    if((S.pillIntake[s]||[]).length) dots += "💊";
+    if(S.notes[s]) dots += "📝";
+    html += `<button class="${cls}" data-date="${s}">${d}<span class="dots">${dots}</span></button>`;
+  }
+  $("#calGrid").innerHTML = html;
+  document.querySelectorAll(".cal-day[data-date]").forEach(b=> b.addEventListener("click", ()=>selectDate(b.dataset.date)));
+}
+$("#calPrev").addEventListener("click", ()=>{ viewYM.m--; if(viewYM.m<0){viewYM.m=11;viewYM.y--;} renderCalendar(); });
+$("#calNext").addEventListener("click", ()=>{ viewYM.m++; if(viewYM.m>11){viewYM.m=0;viewYM.y++;} renderCalendar(); });
+$("#calToday").addEventListener("click", ()=>{ const t=new Date(); viewYM={y:t.getFullYear(),m:t.getMonth()}; selectDate(todayISO()); });
+
+function selectDate(s){
+  S.selectedDate = s; save();
+  const d = parseISO(s); if(d) viewYM = {y:d.getFullYear(), m:d.getMonth()};
+  $("#sDate").value = s;
+  renderCalendar(); renderSelected();
+}
+
+/* ================= selected day ================= */
+function renderSelected(){
+  const s = S.selectedDate; const d = parseISO(s); if(!d) return;
+  const ci = cycleInfoFor(s);
+  const isPeriod = S.periodDays.includes(s);
+  const np = nextPeriodISO();
+  const isPred = np && s>=np && diffDays(np,s) < S.periodLength && !isPeriod;
+  const isOv = (ci&&ci.isOv) || S.ovulationDays.includes(s);
+  const sexToday = S.sex.filter(e=>e.date===s);
+  const pillsTodayTaken = S.pillIntake[s]||[];
+  const di = S.dayInfo[s]||{};
+  let badges = "";
+  if(isPeriod) badges += `<span class="badge b-period">🩷 месячные</span>`;
+  if(isPred) badges += `<span class="badge b-pred">прогноз месячных</span>`;
+  if(ci && ci.isFertile && !isOv) badges += `<span class="badge b-fertile">🍋 фертильный день</span>`;
+  if(isOv) badges += `<span class="badge b-ov">🌼 овуляция</span>`;
+  if(ci) badges += `<span class="badge b-info">день цикла ${ci.cycleDay}</span>`;
+  if(!badges) badges = `<span class="badge b-info">обычный день</span>`;
+
+  $("#selDayCard").innerHTML = `
+    <h2 style="text-transform:capitalize">${pretty(s)}</h2>
+    <div>${badges}</div>
+    <div class="sel-actions">
+      <button class="btn ${isPeriod?'on':''}" id="selPeriodBtn">${isPeriod?"✓ Месячные отмечены":"🩷 Отметить месячные"}</button>
+      <button class="btn blue" id="selPeriodRangeBtn">🩷 Месячные с этого дня (${S.periodLength} дн.)</button>
+      <button class="btn yellow" id="selOvBtn">${S.ovulationDays.includes(s)?"✓ Овуляция отмечена вручную":"🌼 Отметить овуляцию"}</button>
+    </div>
+
+    <h3 style="margin-top:18px">💗 Как я себя чувствую</h3>
+    <p class="hint" style="margin-bottom:2px"><b>Настроение:</b></p>
+    <div class="chips">${MOODS.map(m=>`<button type="button" class="chip ${di.mood===m.id?'on':''}" data-mood="${m.id}">${m.e} ${m.t}</button>`).join("")}</div>
+    <p class="hint" style="margin-bottom:2px"><b>Самочувствие:</b></p>
+    <div class="chips">${FEELS.map(m=>`<button type="button" class="chip ${di.feel===m.id?'on':''}" data-feel="${m.id}">${m.e} ${m.t}</button>`).join("")}</div>
+    <p class="hint" style="margin-bottom:2px"><b>Что беспокоит? Можно выбрать несколько:</b></p>
+    <div class="chips">${SYMPTOMS.map(t=>`<button type="button" class="chip ${(di.symptoms||[]).includes(t)?'on':''}" data-symptom="${t}">${t}</button>`).join("")}</div>
+    <p class="hint" style="margin-bottom:2px"><b>Месячные сегодня:</b></p>
+    <div class="chips">${FLOWS.map(f=>`<button type="button" class="chip ${di.flow===f.id?'on':''}" data-flow="${f.id}">${f.t}</button>`).join("")}</div>
+    ${((di.symptoms||[]).includes('Боль внизу живота')||di.feel==='pain')?'<div class="warn-card" style="margin:2px 0 12px">🌸 Болит животик? Откройте внизу вкладку «Помощь» — там массаж живота и упражнения, чтобы боль убрать.</div>':""}
+
+    <h3 style="margin-top:16px">💊 Таблетки в этот день</h3>
+    ${S.pills.length ? S.pills.map(p=>`
+      <div class="intake-row ${pillsTodayTaken.includes(p.id)?'done':''}">
+        <span>${pillsTodayTaken.includes(p.id)?"✅":"⏳"}</span>
+        <span class="tm">${p.time||""}</span><span class="nm grow" style="flex:1">${escapeHtml(p.name)} ${p.dose?("· "+escapeHtml(p.dose)):""}</span>
+        <button class="take-btn ${pillsTodayTaken.includes(p.id)?'done':''}" data-pill-toggle="${p.id}">${pillsTodayTaken.includes(p.id)?"Принято ✓":"Приняла"}</button>
+      </div>`).join("") : `<p class="hint">Таблеток пока нет. Добавьте их во вкладке «💊 Таблетки».</p>`}
+
+    <h3 style="margin-top:16px">💕 Половая жизнь в этот день</h3>
+    ${sexToday.length ? sexToday.map(e=>sexRowHtml(e,true)).join("") : `<p class="hint">Не отмечено. Добавить можно во вкладке «💕 Интим».</p>`}
+    <button class="btn ghost" id="selGoSex" style="font-size:13px;padding:9px 15px">＋ Добавить половой акт</button>
+
+    <h3 style="margin-top:18px">📝 Заметка дня</h3>
+    <textarea id="selNote" rows="2" placeholder="Самочувствие, настроение, выделения, боли…">${escapeHtml(S.notes[s]||"")}</textarea>
+    <p class="hint">Заметка сохраняется автоматически.</p>
+    <button class="btn ghost" id="selClearDay" style="font-size:13px;padding:8px 14px">Очистить этот день</button>`;
+
+  $("#selPeriodBtn").addEventListener("click", ()=>{
+    if(S.periodDays.includes(s)) S.periodDays = S.periodDays.filter(x=>x!==s);
+    else S.periodDays.push(s);
+    afterDataChange();
+  });
+  $("#selPeriodRangeBtn").addEventListener("click", ()=>{
+    for(let i=0;i<S.periodLength;i++){ const x=isoOf(addDays(d,i)); if(!S.periodDays.includes(x)) S.periodDays.push(x); }
+    afterDataChange(); toast("🩷 Месячные отмечены на "+S.periodLength+" дней");
+  });
+  $("#selOvBtn").addEventListener("click", ()=>{
+    if(S.ovulationDays.includes(s)) S.ovulationDays = S.ovulationDays.filter(x=>x!==s);
+    else S.ovulationDays.push(s);
+    afterDataChange();
+  });
+  const setDayInfo = patch => { const cur = S.dayInfo[s]||{}; S.dayInfo[s] = Object.assign({}, cur, patch); save(); renderSelected(); renderCalendar(); };
+  document.querySelectorAll("#selDayCard [data-mood]").forEach(b=>b.addEventListener("click",()=>{ const cur=S.dayInfo[s]||{}; setDayInfo({mood: cur.mood===b.dataset.mood? "":b.dataset.mood}); }));
+  document.querySelectorAll("#selDayCard [data-feel]").forEach(b=>b.addEventListener("click",()=>{ const cur=S.dayInfo[s]||{}; setDayInfo({feel: cur.feel===b.dataset.feel? "":b.dataset.feel}); }));
+  document.querySelectorAll("#selDayCard [data-flow]").forEach(b=>b.addEventListener("click",()=>{ const cur=S.dayInfo[s]||{}; setDayInfo({flow: cur.flow===b.dataset.flow? "":b.dataset.flow}); }));
+  document.querySelectorAll("#selDayCard [data-symptom]").forEach(b=>b.addEventListener("click",()=>{ const cur=((S.dayInfo[s]||{}).symptoms)||[]; const v=b.dataset.symptom; setDayInfo({symptoms: cur.includes(v)? cur.filter(x=>x!==v):[...cur,v]}); }));
+  $("#selGoSex").addEventListener("click", ()=>{ $("#sDate").value=s; switchTab("sex"); });
+  $("#selClearDay").addEventListener("click", ()=>{
+    S.periodDays = S.periodDays.filter(x=>x!==s);
+    S.ovulationDays = S.ovulationDays.filter(x=>x!==s);
+    delete S.notes[s]; delete S.pillIntake[s]; delete S.dayInfo[s];
+    afterDataChange(); toast("День очищен");
+  });
+  const noteEl = $("#selNote");
+  noteEl.addEventListener("input", ()=>{
+    if(noteEl.value.trim()) S.notes[s]=noteEl.value; else delete S.notes[s];
+    save(); renderCalendar();
+  });
+  document.querySelectorAll("[data-pill-toggle]").forEach(b=>b.addEventListener("click", ()=>{
+    togglePillIntake(s, b.dataset.pillToggle);
+  }));
+  bindSexDeletes("#selDayCard");
+}
+function escapeHtml(x){ return String(x??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ================= pills ================= */
+function togglePillIntake(dateS, pillId){
+  const arr = S.pillIntake[dateS]||[];
+  if(arr.includes(pillId)) S.pillIntake[dateS]=arr.filter(x=>x!==pillId);
+  else S.pillIntake[dateS]=[...arr,pillId];
+  save(); renderPills(); renderSelected(); renderStats(); renderCalendar();
+}
+function renderPills(){
+  const t = todayISO();
+  const taken = S.pillIntake[t]||[];
+  const sorted = [...S.pills].sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+  $("#todayIntakeTitle").textContent = "Сегодня · " + prettyShort(t) + `  (${taken.length}/${S.pills.length} принято)`;
+  $("#todayIntake").innerHTML = sorted.length ? sorted.map(p=>`
+    <div class="intake-row ${taken.includes(p.id)?'done':''}">
+      <span>${taken.includes(p.id)?"✅":"⏳"}</span><span class="tm">${p.time||"—"}</span>
+      <span class="nm" style="flex:1">${escapeHtml(p.name)} ${p.dose?("<span style='color:var(--ink-soft);font-size:13px'>· "+escapeHtml(p.dose)+"</span>"):""}</span>
+      <button class="take-btn ${taken.includes(p.id)?'done':''}" data-today-pill="${p.id}">${taken.includes(p.id)?"Принято ✓":"Приняла"}</button>
+    </div>`).join("")
+    : `<div class="empty-msg">Пока ни одной таблетки. Добавьте первую ниже 👇</div>`;
+  document.querySelectorAll("[data-today-pill]").forEach(b=>b.addEventListener("click",()=>togglePillIntake(t,b.dataset.todayPill)));
+
+  $("#pillList").innerHTML = S.pills.length ? S.pills.map(p=>`
+    <div class="pill-card">
+      <div class="pill-ico" style="background:${p.color||'#ffe3ee'}">💊</div>
+      <div class="grow"><div class="nm">${escapeHtml(p.name)}</div>
+      <div class="mt">${p.dose?escapeHtml(p.dose)+" · ":""}каждый день в ${p.time||"—"}</div></div>
+      <button class="take-btn ${taken.includes(p.id)?'done':''}" data-today-pill2="${p.id}">${taken.includes(p.id)?"✓ сегодня":"Принять"}</button>
+      <button class="del-btn" data-pill-del="${p.id}" title="Удалить">🗑</button>
+    </div>`).join("") : `<div class="empty-msg">Список пуст — добавьте название таблетки в форму выше.</div>`;
+  document.querySelectorAll("[data-today-pill2]").forEach(b=>b.addEventListener("click",()=>togglePillIntake(t,b.dataset.todayPill2)));
+  document.querySelectorAll("[data-pill-del]").forEach(b=>b.addEventListener("click",()=>{
+    S.pills = S.pills.filter(p=>p.id!==b.dataset.pillDel);
+    Object.keys(S.pillIntake).forEach(k=>{ S.pillIntake[k]=S.pillIntake[k].filter(x=>x!==b.dataset.pillDel); });
+    save(); renderPills(); renderSelected(); renderStats(); toast("Таблетка удалена");
+  }));
+
+  // week strip
+  let ws="";
+  for(let i=6;i>=0;i--){
+    const d = isoOf(addDays(new Date(),-i));
+    const tk = S.pillIntake[d]||[];
+    ws += `<div class="ws"><b>${parseISO(d).getDate()}</b>${parseISO(d).toLocaleDateString("ru-RU",{weekday:"short"})}<div style="font-size:14px;margin-top:2px">${S.pills.length?(tk.length===S.pills.length?"✅":(tk.length?"💊":"·")):"·"}</div><div>${tk.length}/${S.pills.length}</div></div>`;
+  }
+  $("#pillWeek").innerHTML = ws;
+}
+function addPill(){
+  const name = $("#pName").value.trim(); if(!name){ toast("✏️ Введите название таблетки"); return; }
+  S.pills.push({id:uid(), name, dose:$("#pDose").value.trim(), time:$("#pTime").value||"09:00", color:$("#pColor").value});
+  save(); $("#pillForm").reset(); $("#pTime").value="09:00";
+  renderPills(); renderSelected(); renderStats(); renderCalendar();
+  toast("💊 Таблетка добавлена");
+}
+$("#pillAddBtn").addEventListener("click", addPill);
+$("#pillForm").addEventListener("submit", e=>{ e.preventDefault(); addPill(); });
+
+/* ================= sex ================= */
+const PROT_LABELS = {none:"без защиты", condom:"презерватив", withdrawn:"прерванный акт", pill:"гормональные таблетки", other:"другое"};
+function sexRowHtml(e, withDel){
+  const ci = cycleInfoFor(e.date);
+  const fertileBadge = (ci && ci.isFertile) ? `<span class="badge b-fertile">🍋 фертильный день</span>` : "";
+  const riskBadge = (ci && ci.isFertile && e.inside>0 && e.prot==="none") ? `<span class="badge b-period">⚠️ без защиты в фертильный день</span>` : "";
+  return `<div class="mini-list" style="margin:0 0 6px"><li>
+    <span style="font-size:20px">💗</span>
+    <span class="grow"><b style="text-transform:capitalize">${prettyShort(e.date)}</b> · актов: <b>${e.acts}</b><br>
+    <span style="font-size:13px;color:var(--ink-soft)">внутрь: ${e.inside} · снаружи/прервал: ${e.outside} · ${PROT_LABELS[e.prot]||""}${e.note?(" · "+escapeHtml(e.note)):""}${ci?(" · день цикла "+ci.cycleDay):""}</span><br>${fertileBadge}${riskBadge}</span>
+    ${withDel?`<button class="del-btn" data-sex-del="${e.id}" title="Удалить">🗑</button>`:""}
+  </li></div>`;
+}
+function bindSexDeletes(scope){
+  document.querySelectorAll((scope?scope+" ":"")+"[data-sex-del]").forEach(b=>b.addEventListener("click",()=>{
+    S.sex = S.sex.filter(x=>x.id!==b.dataset.sexDel);
+    save(); renderSex(); renderSelected(); renderCalendar(); toast("Запись удалена");
+  }));
+}
+function updateSexHint(){
+  const a=+$("#sActs").value||0, i=+$("#sInside").value||0, o=+$("#sOutside").value||0;
+  $("#sexTotalHint").textContent = `Всего эякуляций мужчины: ${i+o} (внутрь ${i}, снаружи/прервал ${o}) · актов: ${a}`;
+}
+document.querySelectorAll(".counter button").forEach(b=>b.addEventListener("click",()=>{
+  const inp = $("#"+b.dataset.field); let v=(+inp.value||0)+(+b.dataset.delta);
+  inp.value = Math.max(0, Math.min(30, v)); updateSexHint();
+}));
+function renderSex(){
+  updateSexHint();
+  const now = new Date(); const prefix = now.getFullYear()+"-"+pad(now.getMonth()+1);
+  const monthSex = S.sex.filter(e=>e.date.startsWith(prefix));
+  const totActs = monthSex.reduce((a,e)=>a+e.acts,0);
+  const totIn = monthSex.reduce((a,e)=>a+e.inside,0);
+  const totOut = monthSex.reduce((a,e)=>a+e.outside,0);
+  $("#sexStats").innerHTML = `
+    <div class="kv"><span>💗 Актов в этом месяце</span><b>${totActs}</b></div>
+    <div class="kv"><span>🔴 Эякуляций внутрь</span><b>${totIn}</b></div>
+    <div class="kv"><span>🔵 Снаружи / прерванных</span><b>${totOut}</b></div>
+    <div class="kv"><span>📅 Записей всего</span><b>${S.sex.length}</b></div>`;
+  // risk banner: fertile + inside + no protection in current cycle
+  const ci = cycleInfoFor(todayISO());
+  const risky = S.sex.some(e=>{ const c=cycleInfoFor(e.date); return c && c.isFertile && e.inside>0 && e.prot==="none"; });
+  const riskBox = $("#sexRisk");
+  if(risky){
+    riskBox.style.display="block";
+    riskBox.innerHTML = "⚠️ <b>В фертильные дни был акт без защиты с эякуляцией внутрь.</b> В такие дни вероятность зачатия самая высокая. Если беременность сейчас не планируется — обсудите с врачом надёжную контрацепцию. Если наступление беременности нежелательно и прошло мало времени — как можно скорее обратитесь к врачу.";
+  } else riskBox.style.display="none";
+
+  const sorted = [...S.sex].sort((a,b)=>(b.date+a.id).localeCompare(a.date+a.id)).sort((a,b)=> b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  $("#sexList").innerHTML = sorted.length ? sorted.map(e=>sexRowHtml(e,true)).join("") : `<div class="empty-msg">Пока пусто. Добавьте первую запись в форме выше 💗</div>`;
+  bindSexDeletes("#sexList");
+}
+function saveSex(){
+  const date = $("#sDate").value || todayISO();
+  const acts = Math.max(1, +$("#sActs").value||1);
+  const inside = +$("#sInside").value||0, outside = +$("#sOutside").value||0;
+  S.sex.push({id:uid(), date, acts, inside, outside, prot:$("#sProt").value, note:$("#sNote").value.trim()});
+  save();
+  $("#sNote").value=""; $("#sActs").value=1; $("#sInside").value=0; $("#sOutside").value=0; updateSexHint();
+  selectDate(date); renderSex();
+  const ci = cycleInfoFor(date);
+  if(ci && ci.isFertile && inside>0 && $("#sProt").value==="none")
+    toast("⚠️ Фертильный день и эякуляция внутрь без защиты");
+  else toast("💾 Запись сохранена");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$("#sexSaveBtn").addEventListener("click", saveSex);
+$("#sexForm").addEventListener("submit", e=>{ e.preventDefault(); saveSex(); });
+
+/* ================= pregnancy data ================= */
+const WEEKS = {
+0:{e:"✨",f:"Планирование и зачатие",s:"—",w:"—",b:"Всё начинается с овуляции: яйцеклетка встречается со сперматозоидом, и все хромосомы малыша уже вместе — природа уже заложила его пол, цвет глаз и будущий характер.",m:"Пока никаких ощущений. Это время подготовки: витамины, спокойствие и хорошее настроение.",t:["Начать фолиевую кислоту за 1–3 месяца до зачатия (по назначению врача)","Отказаться от алкоголя и курения","Вести календарь цикла, чтобы знать день овуляции"]},
+1:{e:"🗓️",f:"Первая акушерская неделя",s:"—",w:"—",b:"Акушерский срок считают от первого дня месячных, поэтому малыш появится только через пару недель. Сейчас в яичнике созревает фолликул с яйцеклеткой.",m:"Идут обычные месячные. Организм готовится к новому циклу.",t:["Отметить первый день месячных в календаре — от него считают срок","Следить за циклом: длина и регулярность","Фолиевая кислота, здоровый сон и прогулки"]},
+2:{e:"🌼",f:"Овуляция и зачатие!",s:"≈ 0,15 мм — яйцеклетка",w:"первые дни жизни",b:"Яйцеклетка выходит из яичника и встречается со сперматозоидом. Образуется зигота — одна клетка с полным набором хромосом будущего малыша. Начало положено!",m:"Возможны тянущие ощущения с одной стороны и прозрачные выделения. Многие чувствуют прилив сил.",t:["День овуляции — самый плодотворный день цикла","Спокойно отнестись, если в этом цикле не получилось — это нормально","Продолжать фолиевую кислоту"]},
+3:{e:"🌱",f:"Имплантация",s:"≈ 0,2 мм",w:"шарик из клеток",b:"Крошечный шарик клеток делится и продвигается к матке, затем прикрепляется к её стенке. Совсем скоро на УЗИ можно будет увидеть плодное яйцо.",m:"Иногда чуть тянет низ живота или появляются мажущие выделения — это может быть имплантация. Тест ещё ничего не покажет.",t:["Беречь себя: без рентгена и лекарств без назначения врача","Избегать перегрузки, перегрева и инфекций","Тест на беременность делать после задержки"]},
+4:{e:"🌱",f:"Маковое зёрнышко",s:"≈ 2 мм",w:"меньше 1 г",b:"Оплодотворённая клетка имплантируется в стенку матки. Формируются зародышевые оболочки — будущая плацента и плодный пузырь.",m:"Тест на беременность показывает вторую полоску. Матка начинает увеличиваться, могут быть тянущие ощущения внизу живота.",t:["Отметьте первый день последних месячных — от него считается срок","Начните принимать фолиевую кислоту, если ещё не принимаете (по назначению врача)","Исключите алкоголь и курение"]},
+5:{e:"🌾",f:"Кунжутное семя",s:"≈ 3 мм",w:"меньше 1 г",b:"Формируется нервная трубка — основа мозга и спинного мозга ребёнка. Появляются зачатки сердца.",m:"Возможны усталость, сонливость, лёгкая тошнота. Грудь может стать чувствительнее.",t:["Записаться к акушеру-гинекологу","Избегать перегрева и тяжёлых нагрузок","Если тошнота — есть маленькими порциями, чаще"]},
+6:{e:"🫛",f:"Горошина / чечевица",s:"≈ 6 мм",w:"меньше 1 г",b:"Сердечко начинает биться — это видно на УЗИ. Формируются ручки и ножки, пищеварительная трубка.",m:"Могут появиться токсикоз, перепады настроения, частые позывы в туалет.",t:["Первое УЗИ по показаниям может показать сердцебиение","Сдать общие анализы, если врач назначил","Пить достаточно воды, соблюдать режим сна"]},
+7:{e:"🫐",f:"Черника",s:"≈ 1 см",w:"≈ 1 г",b:"Растёт мозг, появляются зачатки глаз и ушей. Формируются пальчики на ручках.",m:"Токсикоз может усилиться. Возможна изжога и запоры — больше клетчатки и воды.",t:["Встать на учёт в женскую консультацию (до 12 недель)","Обсудить с врачом витамины и питание","Избегать лекарств без назначения врача"]},
+8:{e:"🍒",f:"Малина / вишня",s:"≈ 1,6 см",w:"≈ 1 г",b:"Малыш активно двигается, хотя мама ещё не чувствует. Формируются лицо, губы и веки.",m:"Матка размером с грейпфрут. Может тянуть низ живота, как перед месячными — это обычно нормально, но при болях к врачу.",t:["Сдать анализы по назначению: кровь, мочу, группу и резус-фактор","Следить за питанием: белок, овощи, кальций","Не поднимать тяжести"]},
+9:{e:"🍓",f:"Клубника",s:"≈ 2,2 см",w:"≈ 2 г",b:"Формируются локти, пальчики с ноготками. Плацента уже работает и питает малыша.",m:"Токсикоз в разгаре у многих. Грудь увеличивается, могут быть головные боли.",t:["Проверить, нет ли противопоказаний к обычной активности","Гигиена и уход за кожей живота","При рвоте чаще 3–4 раз в день — к врачу"]},
+10:{e:"🍋",f:"Лайм",s:"≈ 3 см",w:"≈ 4 г",b:"Все основные органы сформированы! Малыш глотает околоплодные воды, двигает ручками и ножками.",m:"Животик ещё не виден, но одежда может стать тесной в талии. Токсикоз постепенно стихает к концу месяца.",t:["Подготовиться к 1-му скринингу (11–13 недель)","Не делать рентген без крайней необходимости","Продолжать фолиевую кислоту по назначению"]},
+11:{e:"🫒",f:"Финик / инжир",s:"≈ 4 см",w:"≈ 7 г",b:"У малыша формируется радужка глаз. Появляются зачатки зубов. Он уже зевает и потягивается.",m:"Может беспокоить слюноотделение и чувствительность к запахам. Энергии чуть больше.",t:["Пройти 1-й скрининг: УЗИ + биохимический анализ крови","Подготовить документы для постановки на учёт","Сбалансировать питание, меньше сладкого"]},
+12:{e:"🌸",f:"Слива",s:"≈ 5,5 см",w:"≈ 14 г",b:"Пальчики полностью сформированы. Малыш открывает и закрывает рот, сосёт палец.",m:"Первый триместр подходит к концу. Риск токсикоза снижается, появляется аппетит.",t:["Завершить постановку на учёт до 12 недель","Уточнить у врача план ведения беременности","Лёгкая зарядка и прогулки каждый день"]},
+13:{e:"🍋",f:"Лимон",s:"≈ 7,5 см",w:"≈ 23 г",b:"На пальчиках появляются отпечатки! Малыш двигает ручками, у него уже есть голосовые связки.",m:"Второй триместр близко: самочувствие обычно улучшается, появляется энергия.",t:["Обсудить с врачом скрининги второго триместра","Начать увлажнять кожу живота от растяжек","Следить за весом — прибавка по норме врача"]},
+14:{e:"🍑",f:"Персик",s:"≈ 9 см",w:"≈ 43 г",b:"Малыш может сосать палец и гримасничать. Формируются брови и реснички, появляется пушок на теле.",m:"Токсикоз чаще отступает. Может появиться пигментация и «маска беременности» на лице.",t:["Пользоваться SPF-кремом","Начать упражнения Кегеля, если врач не против","Плановый визит к акушеру"]},
+15:{e:"🍎",f:"Яблоко",s:"≈ 10 см",w:"≈ 70 г",b:"Малыш различает свет и тьму. Икает — мама пока не чувствует. Формируются вкусовые рецепторы.",m:"Может закладывать нос из-за гормонов. Иногда кружится голова — вставать медленно.",t:["Сдать анализы по графику врача","Спать на левом боку для хорошего кровотока","Следить за давлением, если есть склонность к пониженному"]},
+16:{e:"🥑",f:"Авокадо",s:"≈ 12 см",w:"≈ 100 г",b:"Малыш слышит звуки и успокаивается от вашего голоса. Косточки в ушах помогают держать равновесие.",m:"«Золотой период» для многих: энергии больше, токсикоза нет. Первые шевеления могут быть уже сейчас (чаще у повторно беременных).",t:["Прислушиваться к первым шевелениям","Записаться на 2-й скрининг (18–21 неделя)","Йога или гимнастика для беременных — с разрешения врача"]},
+17:{e:"🍐",f:"Груша",s:"≈ 13 см",w:"≈ 140 г",b:"Скелет малыша становится крепче (хрящи превращаются в кости). Плацента полностью сформирована.",m:"Могут быть судороги в ногах — поможет магний по назначению и растяжка перед сном.",t:["Не стоять долго неподвижно — разминаться","Проверить гемоглобин по назначению врача","Подобрать удобный бюстгальтер для беременных"]},
+18:{e:"🫑",f:"Сладкий перец",s:"≈ 14,5 см",w:"≈ 190 г",b:"Малыш зевает, икает и переворачивается. У него отпечатываются отпечатки пальцев.",m:"Шевеления становятся заметнее. Живот округляется, может ныть поясница.",t:["Подготовиться ко 2-му скринингу УЗИ (18–21 нед)","Носить бандаж при нагрузках, если врач рекомендует","Следить за ходьбой: спина прямая"]},
+19:{e:"🥭",f:"Манго",s:"≈ 15 см",w:"≈ 240 г",b:"Малыш икает, крутится и пинается. На коже образуется защитная смазка — она бережёт малыша в водах.",m:"Могут беспокоить изжога и запоры. Грудь увеличивается, появляется молозиво.",t:["Есть меньше, но чаще — против изжоги","Пить воду между приёмами пищи","Плановый осмотр и анализы"]},
+20:{e:"🍌",f:"Банан",s:"≈ 25 см от пяток до макушки",w:"≈ 300 г",b:"Половина пути! Малыш глотает воды, писает, крутится вовсю. На УЗИ уже видно лицо и пол.",m:"Вы ощущаете шевеления регулярно. Матка доходит до пупка.",t:["Горячий срок 2-го скрининга УЗИ — не пропустить","Уточнить пол малыша на УЗИ, если хотите знать","Начать подготовку детской комнаты потихоньку"]},
+21:{e:"🥕",f:"Морковь / гранат",s:"≈ 26 см",w:"≈ 360 г",b:"Малыш тренирует глотание и сосание. Появляются первые вкусовые ощущения от вашей еды.",m:"Может болеть спина и таз. Помогают плавание и тёплый душ.",t:["Плавание или аквагимнастика для беременных при отсутствии противопоказаний","Контроль веса: запишите динамику","При отёках ног — больше двигаться и приподнимать ноги"]},
+22:{e:"🍈",f:"Папайя / маленькая дыня",s:"≈ 28 см",w:"≈ 430 г",b:"Губы и брови малыша сформированы. Глаза под веками двигаются. Он различает ваш голос.",m:"Шевеления сильные, их чувствует и папа, положив руку на живот.",t:["Папа может чаще взаимодействовать с малышом — говорить с ним","Следить за положением матки по ощущению высоты дна","Плановые анализы по сроку"]},
+23:{e:"🍊",f:"Грейпфрут",s:"≈ 29 см",w:"≈ 500 г",b:"Малыш слышит музыку и громкие звуки. Лёгкие тренируются, вырабатывая сурфактант.",m:"Пупок может выпячиваться. Возможна одышка при быстрой ходьбе.",t:["Ограничить сладкое и мучное — скоро глюкозный тест","Делать дыхательные упражнения","Не пропускать визиты к врачу"]},
+24:{e:"🌽",f:"Кукурузный початок",s:"≈ 30 см",w:"≈ 600 г",b:"Малыш реагирует на ваш голос движением. Формируются отпечатки и складки на коже.",m:"Начало третьего триместра близко. Могут быть тренировочные схватки Брэкстона-Хикса (безболезненные, нерегулярные).",t:["Сдать глюкозотолерантный тест в 24–28 недель по назначению","Отличать тренировочные схватки от настоящих","Подобрать подушку для беременных"]},
+25:{e:"🥦",f:"Капуста брокколи / цветная",s:"≈ 35 см",w:"≈ 660 г",b:"Малыш открывает глаза и отличает свет. Он узнаёт ваш голос и heartbeat.",m:"Волосы могут стать гуще, ногти — крепче. Иногда беспокоит бессонница.",t:["Установить режим сна, гаджеты — за час до сна","Продолжать считать шевеления хотя бы раз в день","Проверить ферритин и гемоглобин"]},
+26:{e:"🥬",f:"Салат / кочан",s:"≈ 36 см",w:"≈ 760 г",b:"Лёгкие малыша активно развиваются. Он моргает, икает и спит циклами по 20–30 минут.",m:"Живот большой, центр тяжести смещён. Может ныть поясница и крестец.",t:["Носить удобную обувь на низком каблуке","Упражнения для спины и таза по назначению врача","Завершить глюкозный тест, если не сделан"]},
+27:{e:"🥒",f:"Огурец / цветная капуста",s:"≈ 37 см",w:"≈ 875 г",b:"Малыш спит и бодрствует циклично, видит сны (фаза быстрого сна). Он толкается сильнее.",m:"Конец второго триместра. Изжога может усиливаться из-за давления матки.",t:["Спать с приподнятым изголовьем против изжоги","Начать список вещей в роддом","Обсудить обезболивание в родах с врачом"]},
+28:{e:"🍆",f:"Баклажан",s:"≈ 38 см",w:"≈ 1 кг",b:"Малыш моргает и видит свет через живот. Он может плакать и сосёт палец.",m:"Третий триместр! Матка давит на мочевой пузырь — позывы в туалет частые.",t:["При отрицательном резусе — обсудить иммуноглобулин в 28 недель","Чаще бывать на свежем воздухе","Следить за отёками и давлением"]},
+29:{e:"🎃",f:"Небольшая тыква",s:"≈ 39 см",w:"≈ 1,15 кг",b:"Мышцы и лёгкие малыша крепнут. Он устраивается в животе, места становится меньше.",m:"Шевеления ощущаются как толчки и перекатывания. Может беспокоить одышка.",t:["Считать шевеления: ориентир — около 10 за день","Дыхание медленное и глубокое при одышке","Плановый визит, КТГ по назначению"]},
+30:{e:"🥥",f:"Кокос",s:"≈ 40 см",w:"≈ 1,3 кг",b:"Мозг малыша активно растёт — появляются бороздки и извилины. Он различает вкусы вод.",m:"Живот большой, сон может прерываться. Возможны тренировочные схватки.",t:["Подготовить сумку в роддом по списку","Уточнить, где вы будете рожать","КТГ с 32 недель по рекомендации врача"]},
+31:{e:"🍍",f:"Ананас",s:"≈ 41 см",w:"≈ 1,5 кг",b:"Малыш переворачивается головой вниз (если ещё не). Он слышит ваш голос и сердцебиение.",m:"Может тянуть низ живота при тренировочных схватках. Следите, чтобы они были нерегулярными.",t:["Частота и сила схваток — в таймер во вкладке «⏱ Схватки»","Не пропускать анализы перед родами","Обговорить партнёрские роды, если планируете"]},
+32:{e:"🍈",f:"Большая дыня",s:"≈ 42 см",w:"≈ 1,7 кг",b:"Все пять чувств малыша работают. Он запоминает ваш голос и ритм вашего сердца.",m:"Могут отекать ноги к вечеру. Помогает отдых с приподнятыми ногами.",t:["Третий скрининг УЗИ в 28–32 недели, если назначен","Начать КТГ по назначению врача","Собрать документы: паспорт, полис, обменная карта"]},
+33:{e:"🍉",f:"Арбузик",s:"≈ 44 см",w:"≈ 1,9 кг",b:"Кости малыша крепнут, но череп остаётся мягким — так легче родиться. Он пинается и икает.",m:"Дышать тяжелее из-за высокого стояния матки. Помогает положение полусидя.",t:["Дробить еду на маленькие порции","Следить за шевелениями ежедневно","Готовить уголок для малыша дома"]},
+34:{e:"🍈",f:"Дыня канталупа",s:"≈ 45 см",w:"≈ 2,1 кг",b:"Нервная система и лёгкие малыша созревают. Он занимает правильное положение.",m:"Тренировочные схватки могут стать чаще. Важно отличать их от настоящих: настоящие нарастают и регулярны.",t:["Сумка в роддом должна быть готова","Документы и телефон врача — под рукой","При регулярных схватках — таймер и звонок в роддом"]},
+35:{e:"🥥",f:"Кокос побольше",s:"≈ 46 см",w:"≈ 2,4 кг",b:"Малыш набирает вес каждый день. Его почки полностью сформированы.",m:"Матка может опуститься — дышать станет легче, но ходить в туалет чаще.",t:["КТГ и анализы по графику (мазок на стрептококк ~36 нед)","Обсудить план родов с врачом","Упаковать сумку в роддом окончательно"]},
+36:{e:"🍉",f:"Маленький арбуз",s:"≈ 47 см",w:"≈ 2,6 кг",b:"Малыш готовится к рождению: он поворачивается вниз головой и занимает мало места.",m:"Тяжело ходить и спать. Шевеления могут стать спокойнее — следите за ними.",t:["Еженедельные визиты к врачу","Следить: не менее ~10 шевелений в день","При уменьшении шевелений — сразу к врачу"]},
+37:{e:"🎃",f:"Зимняя тыква",s:"≈ 49 см",w:"≈ 2,9 кг",b:"Малыш считается доношенным! Он тренирует дыхание и сосание.",m:"Головка малыша давит вниз — может тянуть таз. Слизистая пробка может отойти (это не всегда признак родов).",t:["Срок считается доношенным с 37 недель","Документы в роддом всегда с собой","Знать признаки начала родов: регулярные схватки, отошли воды"]},
+38:{e:"🍈",f:"Большая дыня",s:"≈ 50 см",w:"≈ 3,0 кг",b:"Малыш почти готов. Его кишечник заполнен первородным калом — меконием.",m:"Неприятные ощущения в тазу усиливаются. Возможна бессонница от волнения.",t:["Отдыхать больше, экономить силы для родов","Не планировать дальних поездок","Телефон роддома — на быстром наборе"]},
+39:{e:"🍉",f:"Арбуз",s:"≈ 51 см",w:"≈ 3,3 кг",b:"Плацента стареет, но продолжает питать малыша. Осталось совсем немного!",m:"Может быть и лёгкость, и усталость. Иногда тянет живот — следите, не становятся ли схватки регулярными.",t:["Таймер схваток всегда открыт на телефоне","Сумка и документы — у двери","При отошедших водах — сразу в роддом"]},
+40:{e:"🎃",f:"Большая тыква",s:"≈ 52 см",w:"≈ 3,5 кг",b:"Предполагаемая дата родов! Но нормой считается и рождение до 42 недель.",m:"Малыш может родиться в любой момент. Схватки становятся регулярными и сильнее.",t:["При регулярных схватках каждые 5 минут в течение часа — в роддом","Не нервничать: большинство малышей рождаются в срок ± неделя","Врач может предложить стимуляцию после 41 недели"]}
+};
+
+/* ================= pregnancy logic ================= */
+function pregCalc(){
+  if(!S.pregnancy) return null;
+  const lmp = S.pregnancy.lmp, t = todayISO();
+  const obstDays = Math.max(0, diffDays(lmp,t));
+  const embDays = S.pregnancy.conception ? diffDays(S.pregnancy.conception,t) : obstDays-14;
+  const due = S.pregnancy.conception ? isoOf(addDays(parseISO(S.pregnancy.conception),266)) : isoOf(addDays(parseISO(lmp),280));
+  return { obstDays, embDays, due, obstWeek:Math.floor(obstDays/7), obstDay:obstDays%7,
+           embWeek:Math.floor(Math.max(0,embDays)/7), embDay:Math.max(0,embDays)%7,
+           daysLeft:diffDays(t,due) };
+}
+function weekWord(n){ return n+" нед."; }
+function renderPregnancy(){
+  const pc = pregCalc();
+  const isPreg = !!S.pregnancy && !editingPreg;
+  $("#pregEmpty").style.display = isPreg ? "none" : "block";
+  $("#pregDash").style.display = isPreg ? "block" : "none";
+  $("#pregFormCard").style.display = (!isPreg && (editingPreg || $("#pregFormCard").dataset.open==="1")) ? "block" : "none";
+  $("#goPregBtn").textContent = editingPreg ? "✏️ Редактировать даты беременности" : "💗 Я беременна";
+  $("#pregChip").style.display = pc ? "block" : "none";
+  if(pc){
+    $("#pregChip").textContent = `🤰 ${pc.obstWeek} нед. ${pc.obstDay} дн. · роды ≈ ${prettyShort(pc.due)}`;
+    if(previewWeek===null) previewWeek = Math.min(40, Math.max(0, pc.obstWeek));
+  } else if(previewWeek===null) previewWeek = 20;
+
+  if(isPreg && pc){
+    $("#pregWeekBig").textContent = `${pc.obstWeek} нед. ${pc.obstDay} дн.`;
+    $("#pregWeekSub").textContent = "акушерский срок";
+    const embTxt = pc.embDays<0 ? "ещё до зачатия" : `${pc.embWeek} нед. ${pc.embDay} дн.`;
+    $("#pregKvs").innerHTML = `
+      <div class="kv"><span>🌸 Акушерский срок (от последних месячных)</span><b>${pc.obstWeek} нед. ${pc.obstDay} дн.</b></div>
+      <div class="kv"><span>🫘 Эмбриональный срок (от зачатия)</span><b>${embTxt}</b></div>
+      <div class="kv"><span>📆 Предполагаемая дата родов</span><b style="text-transform:capitalize">${pretty(pc.due)}</b></div>
+      <div class="kv"><span>⏳ Осталось до родов</span><b>${pc.daysLeft>0?(pc.daysLeft+" дн."):(pc.daysLeft===0?"сегодня! 🎉":("это было "+Math.abs(pc.daysLeft)+" дн. назад"))}</b></div>
+      <div class="kv"><span>🔄 Триместр</span><b>${pc.obstWeek<14?"1-й":(pc.obstWeek<28?"2-й":"3-й")}</b></div>`;
+    const pct = Math.min(100, Math.round(pc.obstDays/280*100));
+    $("#pregProgress").style.width = pct+"%";
+    $("#pregProgressLbl").textContent = `Пройдено ${pct}% пути · ${pc.obstDays} из 280 дней`;
+    const curW = Math.min(40, Math.max(0, pc.obstWeek));
+    const wd = WEEKS[curW];
+    $("#pregFruitNow").innerHTML = wd ? `<div class="emo">${wd.e}</div><div class="fname">Малыш размером с ${wd.f.toLowerCase()}</div><div class="fsize">${wd.s} · вес ${wd.w}</div>` : "";
+  }
+  renderWeekScroll(); renderWeekDetail(); renderWeeksList(); renderAppointments();
+}
+function renderWeeksList(){
+  const box = $("#weeksList"); if(!box) return;
+  const pc = pregCalc(); const cur = pc? Math.min(40, Math.max(0, pc.obstWeek)) : -1;
+  let html = "";
+  for(let w=0; w<=40; w++){
+    const wd = WEEKS[w]; if(!wd) continue;
+    const short = wd.b.split(".")[0] + ".";
+    html += `<button type="button" class="week-row ${w===previewWeek?'active':''}" data-weekrow="${w}"><span class="we">${wd.e}</span><span class="wt"><b>Неделя ${w}${w===cur?" · вы сейчас ⭐":""} — ${escapeHtml(wd.f)}</b><span>${escapeHtml(short)} · размер: ${wd.s} · вес: ${wd.w}</span></span><span style="font-weight:900;color:var(--pink-d)">›</span></button>`;
+  }
+  box.innerHTML = html;
+  box.querySelectorAll("[data-weekrow]").forEach(b=>b.addEventListener("click",()=>{
+    previewWeek = +b.dataset.weekrow; renderWeekScroll(); renderWeekDetail(); renderWeeksList();
+    const det = $("#weekDetail"); if(det) det.scrollIntoView({behavior:"smooth", block:"start"});
+  }));
+}
+function renderWeekScroll(){
+  const pc = pregCalc();
+  const cur = pc ? Math.min(40, Math.max(0, pc.obstWeek)) : -1;
+  let html="";
+  for(let w=0; w<=40; w++){
+    html += `<button class="wk ${w===previewWeek?'active':''} ${w===cur?'cur-now':''}" data-week="${w}" title="${w} недель">${w}</button>`;
+  }
+  $("#weekScroll").innerHTML = html;
+  document.querySelectorAll(".wk").forEach(b=>b.addEventListener("click",()=>{
+    previewWeek = +b.dataset.week; renderWeekScroll(); renderWeekDetail(); renderWeeksList();
+    $("#weekDetail").scrollIntoView({behavior:"smooth", block:"nearest"});
+  }));
+  const act = document.querySelector(".wk.active");
+  const scroller = $("#weekScroll");
+  if(act && scroller) scroller.scrollLeft = Math.max(0, act.offsetLeft - scroller.clientWidth/2 + act.clientWidth/2);
+}
+function renderWeekDetail(){
+  const w = (previewWeek===null||previewWeek===undefined)? 20 : previewWeek; const wd = WEEKS[w]; if(!wd) return;
+  const checks = S.weekChecks;
+  const doneCount = (wd.t||[]).filter((_,i)=>checks[w+"-"+i]).length;
+  $("#weekDetail").innerHTML = `
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+      <button class="btn ghost" id="wkPrev" style="padding:8px 14px;font-size:13px">‹ раньше</button>
+      <b style="font-size:18px">${w===0?"Неделя 0 · подготовка":("Неделя "+w+" беременности")}</b>
+      <button class="btn ghost" id="wkNext" style="padding:8px 14px;font-size:13px">позже ›</button>
+      <span class="badge b-info" id="wkDoneLbl">выполнено ${doneCount}/${(wd.t||[]).length}</span>
+    </div>
+    <div class="info-2col">
+      <div class="info-box baby">
+        <div style="text-align:center;font-size:64px;line-height:1">${wd.e}</div>
+        <h4 style="text-align:center">Размер малыша: ${escapeHtml(wd.f)}</h4>
+        <p style="text-align:center;margin:2px 0 8px"><b>${wd.s}</b> · вес <b>${wd.w}</b></p>
+        <h4>👶 Что умеет малыш</h4><p style="margin:0">${wd.b}</p>
+      </div>
+      <div class="info-box mom">
+        <h4>🤰 Что чувствует мама</h4><p style="margin:0 0 12px">${wd.m}</p>
+        <h4>✅ Что нужно делать на этой неделе</h4>
+        ${(wd.t||[]).map((t,i)=>`
+          <label class="check-item ${checks[w+"-"+i]?'done':''}">
+            <input type="checkbox" data-check="${w}-${i}" ${checks[w+"-"+i]?"checked":""}>
+            <span>${escapeHtml(t)}</span>
+          </label>`).join("")}
+      </div>
+    </div>
+    <p class="hint" style="margin-top:10px">Размеры и сроки приблизительные — каждый малыш развивается в своём темпе. 💗</p>`;
+  const pv=$("#wkPrev"), nx=$("#wkNext");
+  if(pv) pv.addEventListener("click",()=>{ if(previewWeek>0){previewWeek--; renderWeekScroll(); renderWeekDetail(); renderWeeksList();} });
+  if(nx) nx.addEventListener("click",()=>{ if(previewWeek<40){previewWeek++; renderWeekScroll(); renderWeekDetail(); renderWeeksList();} });
+  document.querySelectorAll("[data-check]").forEach(c=>c.addEventListener("change",()=>{
+    if(c.checked) S.weekChecks[c.dataset.check]=true; else delete S.weekChecks[c.dataset.check];
+    save();
+    c.closest(".check-item").classList.toggle("done", c.checked);
+    const done = (WEEKS[previewWeek].t||[]).filter((_,i)=>S.weekChecks[previewWeek+"-"+i]).length;
+    const lbl=$("#wkDoneLbl"); if(lbl) lbl.textContent = "выполнено "+done+"/"+(WEEKS[previewWeek].t||[]).length;
+  }));
+}
+function renderAppointments(){
+  const sorted = [...S.appointments].sort((a,b)=>a.date.localeCompare(b.date));
+  const t = todayISO();
+  $("#appList").innerHTML = sorted.length ? sorted.map(a=>`
+    <li><span style="font-size:18px">${a.date<t?"✅":(a.date===t?"⭐":"🗓")}</span>
+      <span class="grow"><b style="text-transform:capitalize">${prettyShort(a.date)}</b> — ${escapeHtml(a.title)}${a.note?("<br><span style='color:var(--ink-soft);font-size:13px'>"+escapeHtml(a.note)+"</span>"):""}</span>
+      <button class="del-btn" data-app-del="${a.id}">🗑</button></li>`).join("")
+    : `<div class="empty-msg">План пока пуст. Добавьте визит к врачу или скрининг выше.</div>`;
+  document.querySelectorAll("[data-app-del]").forEach(b=>b.addEventListener("click",()=>{
+    S.appointments=S.appointments.filter(x=>x.id!==b.dataset.appDel); save(); renderAppointments();
+  }));
+}
+function addAppointment(){
+  if(!$("#appTitle").value.trim()){ toast("✏️ Напишите, что за визит"); return; }
+  S.appointments.push({id:uid(), date:$("#appDate").value||todayISO(), title:$("#appTitle").value.trim(), note:$("#appNote").value.trim()});
+  save(); $("#appTitle").value=""; $("#appNote").value=""; renderAppointments(); toast("🗓 Добавлено в план");
+}
+$("#appAddBtn").addEventListener("click", addAppointment);
+$("#appForm").addEventListener("submit", e=>{ e.preventDefault(); addAppointment(); });
+function openPregForm(){
+  if(editingPreg){
+    $("#pregFormCard").style.display="block";
+    $("#pregFormCard").scrollIntoView({behavior:"smooth"});
+    return;
+  }
+  const card = $("#pregFormCard"); card.dataset.open="1"; card.style.display="block";
+  card.scrollIntoView({behavior:"smooth"});
+  setTimeout(()=>$("#pregLmp").focus(),350);
+}
+$("#goPregBtn").addEventListener("click", openPregForm);
+$("#pregCancelForm").addEventListener("click", ()=>{
+  $("#pregFormCard").dataset.open=""; $("#pregFormCard").style.display="none"; editingPreg=false; renderPregnancy();
+});
+$("#pregEditBtn").addEventListener("click", ()=>{
+  editingPreg = true;
+  if(S.pregnancy){ $("#pregLmp").value=S.pregnancy.lmp||""; $("#pregConc").value=S.pregnancy.conception||""; $("#pregCycle").value=S.pregnancy.cycle||S.cycleLength; }
+  renderPregnancy();
+  $("#pregFormCard").scrollIntoView({behavior:"smooth"});
+});
+$("#pregResetBtn").addEventListener("click", function(){
+  if(this.dataset.armed){
+    S.pregnancy=null; editingPreg=false; previewWeek=null; S.pregnancyMode=false; save(); renderPregnancy(); applyMode("calendar"); toast("Беременность сброшена — вы снова в режиме месячных 🌸");
+  } else {
+    this.dataset.armed="1"; this.textContent="Точно сбросить? Нажмите ещё раз";
+    setTimeout(()=>{ delete this.dataset.armed; this.textContent="Сбросить беременность"; },3500);
+  }
+});
+function savePregnancy(){
+  const lmp = $("#pregLmp").value; if(!lmp){ toast("✏️ Укажите первый день последних месячных"); return; }
+  S.pregnancy = { lmp, conception:$("#pregConc").value||null, cycle:+$("#pregCycle").value||S.cycleLength };
+  editingPreg=false; $("#pregFormCard").style.display="none"; $("#pregFormCard").dataset.open="";
+  const pc = pregCalc(); if(pc) previewWeek = Math.min(40, Math.max(0, pc.obstWeek));
+  S.pregnancyMode = true;
+  save(); renderPregnancy(); renderStats(); renderProfile();
+  applyMode("preg");
+  toast("🤰 Поздравляем! Срок рассчитан 💗");
+}
+$("#pregSubmitBtn").addEventListener("click", savePregnancy);
+$("#pregForm").addEventListener("submit", e=>{ e.preventDefault(); savePregnancy(); });
+
+/* ================= contractions ================= */
+function fmtClock(ms){ const d=new Date(ms); return pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds()); }
+function updateContrTimerText(){
+  const el = $("#contrTimer"), st = $("#contrStatus");
+  if(S.currentContraction){
+    el.textContent = fmtDur(Date.now()-S.currentContraction);
+    const last = S.contractions.length ? S.contractions[S.contractions.length-1] : null;
+    st.textContent = last ? ("Интервал от предыдущей: " + fmtDur(S.currentContraction-last.s)) : "Первая схватка — дышите глубоко 🌸";
+  }
+}
+function renderContractions(){
+  const circle = $("#contrCircle");
+  const live = !!S.currentContraction;
+  circle.classList.toggle("live", live);
+  $("#btnStartContr").style.display = live?"none":"inline-block";
+  $("#btnStopContr").style.display = live?"inline-block":"none";
+  if(!live){ $("#contrTimer").textContent="00:00"; $("#contrStatus").textContent = S.contractions.length?("Последняя: "+fmtClock(S.contractions[S.contractions.length-1].s)+" · нажмите, когда начнётся новая"):"Нажмите кнопку, когда начнётся схватка"; }
+
+  const list = [...S.contractions].sort((a,b)=>a.s-b.s);
+  $("#contrCount").textContent = list.length;
+  const last5 = list.slice(-5);
+  const avgDur = last5.length ? last5.reduce((a,c)=>a+(c.e-c.s),0)/last5.length : null;
+  const intervals = [];
+  for(let i=1;i<list.length;i++) intervals.push(list[i].s-list[i-1].s);
+  const lastInt = intervals.slice(-5);
+  const avgInt = lastInt.length ? lastInt.reduce((a,b)=>a+b,0)/lastInt.length : null;
+  $("#contrAvgDur").textContent = avgDur?fmtDur(avgDur):"—";
+  $("#contrAvgInt").textContent = avgInt?fmtDur(avgInt):"—";
+
+  const adv = $("#contrAdvice");
+  if(avgInt && avgInt<=5*60*1000 && avgDur>=45000 && list.length>=3){
+    adv.style.display="block";
+    adv.innerHTML = "🚨 <b>Похоже на правило 5-1-1:</b> схватки каждые ~"+fmtDur(avgInt)+", длятся ~"+fmtDur(avgDur)+". Обычно это повод собираться в роддом. Свяжитесь со своим врачом или роддомом прямо сейчас и следуйте их указаниям.";
+  } else if(avgInt && avgInt<=10*60*1000 && list.length>=3){
+    adv.style.display="block";
+    adv.innerHTML = "⏳ <b>Схватки учащаются.</b> Интервал сейчас около "+fmtDur(avgInt)+". Соберите сумку и документы, будьте готовы выехать. Сообщите врачу, что схватки начались.";
+  } else adv.style.display="none";
+
+  if(!list.length){ $("#contrList").innerHTML = `<div class="empty-msg">Схваток пока не записано. Таймер пригодится ближе к родам 💗</div>`; return; }
+  $("#contrList").innerHTML = `<ul class="mini-list">` + [...list].reverse().map((c,ri)=>{
+    const idx = list.length-1-ri;
+    const intTxt = idx>0 ? fmtDur(c.s-list[idx-1].s) : "—";
+    return `<li><span>🌸</span><span class="grow"><b>${fmtClock(c.s)}</b> · длительность <b>${fmtDur(c.e-c.s)}</b><br><span style="color:var(--ink-soft);font-size:13px">интервал от предыдущей: ${intTxt}</span></span><button class="del-btn" data-contr-del="${idx}">🗑</button></li>`;
+  }).join("") + `</ul>`;
+  document.querySelectorAll("[data-contr-del]").forEach(b=>b.addEventListener("click",()=>{
+    const arr=[...S.contractions].sort((a,b)=>a.s-b.s);
+    arr.splice(+b.dataset.contrDel,1); S.contractions=arr; save(); renderContractions();
+  }));
+}
+function startContr(){
+  S.currentContraction = Date.now(); save(); renderContractions(); updateContrTimerText();
+  toast("🌸 Схватка началась — таймер идёт");
+}
+$("#btnStartContr").addEventListener("click", startContr);
+function stopContr(){
+  if(!S.currentContraction) return;
+  S.contractions.push({s:S.currentContraction, e:Date.now()});
+  S.currentContraction=null; save(); renderContractions();
+  toast("Схватка записана 💗");
+}
+$("#btnStopContr").addEventListener("click", stopContr);
+$("#contrClear").addEventListener("click", function(){
+  if(this.dataset.armed){
+    S.contractions=[]; S.currentContraction=null; save(); renderContractions(); toast("История схваток очищена");
+    delete this.dataset.armed; this.textContent="Очистить историю";
+  } else {
+    this.dataset.armed="1"; this.textContent="Точно очистить? Ещё раз";
+    setTimeout(()=>{ delete this.dataset.armed; this.textContent="Очистить историю"; },3500);
+  }
+});
+setInterval(updateContrTimerText, 500);
+
+/* ================= ultrasound ================= */
+const SCREEN_DEFS = [
+  {key:"screen1", title:"1-й скрининг", range:"11–13 недель", cls:"p1", ico:"🌸"},
+  {key:"screen2", title:"2-й скрининг", range:"18–21 неделя", cls:"p2", ico:"🍋"},
+  {key:"screen3", title:"3-й скрининг", range:"28–32 недели", cls:"p3", ico:"🦋"}
+];
+function usWeekAt(dateS){
+  if(!S.pregnancy || !dateS) return "";
+  const days = diffDays(S.pregnancy.lmp, dateS);
+  if(days<0) return "";
+  return Math.floor(days/7)+" нед. "+(days%7)+" дн.";
+}
+function screenTitleOf(key){
+  if(key==="custom") return "Другое УЗИ";
+  const d = SCREEN_DEFS.find(x=>x.key===key); return d?d.title:key;
+}
+function processImageFile(file, cb){
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const max = 900; let w=img.width, h=img.height;
+      if(w>max||h>max){ const k=max/Math.max(w,h); w=Math.round(w*k); h=Math.round(h*k); }
+      const cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+      cv.getContext("2d").drawImage(img,0,0,w,h);
+      cb(cv.toDataURL("image/jpeg",0.82));
+    };
+    img.onerror = ()=>cb(ev.target.result);
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function addUltrasound(entry){
+  S.ultrasounds.push(Object.assign({id:uid()}, entry));
+  save(); renderUltrasound(); toast("🖼 Фото УЗИ сохранено");
+}
+function renderUltrasound(){
+  // screening cards
+  $("#screenCards").innerHTML = SCREEN_DEFS.map(d=>{
+    const found = S.ultrasounds.filter(u=>u.screen===d.key).sort((a,b)=>b.id.localeCompare(a.id))[0];
+    if(found && found.img){
+      return `<div class="screen-card">
+        <img src="${found.img}" data-lb="${found.id}" alt="УЗИ">
+        <div class="sc-body"><b>${d.ico} ${d.title}</b> <span style="color:var(--ink-soft)">(${d.range})</span><br>
+        ${prettyShort(found.date)}${found.week?(" · "+found.week):""}${found.note?("<br>"+escapeHtml(found.note)):""}</div></div>`;
+    }
+    return `<div class="screen-card">
+      <div class="ph ${d.cls}"><span style="font-size:40px">${d.ico}</span>${d.title}<br><span style="font-weight:600;font-size:12px">${d.range}</span>
+        <label class="upload-btn">📷 Добавить фото<input type="file" accept="image/*" style="display:none" data-screen-file="${d.key}"></label></div>
+      <div class="sc-body"><b>${d.title}</b> — фото пока не добавлено</div></div>`;
+  }).join("");
+  document.querySelectorAll("[data-screen-file]").forEach(inp=>inp.addEventListener("change",()=>{
+    const f = inp.files && inp.files[0]; if(!f) return;
+    processImageFile(f, dataUrl=>{
+      addUltrasound({screen:inp.dataset.screenFile, date:todayISO(), week:usWeekAt(todayISO()), note:"", img:dataUrl});
+    });
+  }));
+  bindLightbox();
+
+  const sorted=[...S.ultrasounds].sort((a,b)=> b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  $("#usGallery").innerHTML = sorted.length ? `<div class="gallery">` + sorted.map(u=>`
+    <div class="g-item">
+      ${u.img?`<img src="${u.img}" data-lb="${u.id}" alt="УЗИ">`:`<div class="g-ph">🖼</div>`}
+      <button class="del-btn" data-us-del="${u.id}">🗑</button>
+      <div class="gn"><b>${screenTitleOf(u.screen)}</b><br>${prettyShort(u.date)}${u.week?(" · "+u.week):""}${u.note?("<br>"+escapeHtml(u.note)):""}</div>
+    </div>`).join("") + `</div>`
+    : `<div class="empty-msg">Галерея пуста. Загрузите первое фото УЗИ — например, с первого скрининга 🌸</div>`;
+  document.querySelectorAll("[data-us-del]").forEach(b=>b.addEventListener("click",()=>{
+    S.ultrasounds=S.ultrasounds.filter(x=>x.id!==b.dataset.usDel); save(); renderUltrasound(); toast("Фото удалено");
+  }));
+}
+function bindLightbox(){
+  document.querySelectorAll("[data-lb]").forEach(img=>img.addEventListener("click",()=>{
+    const u = S.ultrasounds.find(x=>x.id===img.dataset.lb); if(!u||!u.img) return;
+    $("#lbImg").src = u.img;
+    $("#lbCap").textContent = screenTitleOf(u.screen)+" · "+pretty(u.date)+(u.week?(" · срок "+u.week):"")+(u.note?(" · "+u.note):"");
+    $("#lightbox").classList.add("show");
+  }));
+}
+$("#lbClose").addEventListener("click", ()=>$("#lightbox").classList.remove("show"));
+$("#lightbox").addEventListener("click", e=>{ if(e.target.id==="lightbox") e.currentTarget.classList.remove("show"); });
+
+let pendingUsImg = null;
+$("#usFile").addEventListener("change", e=>{
+  const f = e.target.files && e.target.files[0]; pendingUsImg=null;
+  $("#usPreview").innerHTML = f ? ("📷 "+escapeHtml(f.name)) : "";
+  if(!f) return;
+  processImageFile(f, dataUrl=>{
+    pendingUsImg = dataUrl;
+    $("#usPreview").innerHTML = `Готово к загрузке:<br><img src="${dataUrl}" alt="">`;
+  });
+});
+function saveUltrasound(){
+  const date = $("#usDate").value||todayISO();
+  addUltrasound({screen:$("#usTitle").value||"custom", date, week:usWeekAt(date), note:$("#usNote").value.trim(), img:pendingUsImg||""});
+  $("#usNote").value=""; $("#usFile").value=""; $("#usPreview").innerHTML=""; pendingUsImg=null;
+}
+$("#usSaveBtn").addEventListener("click", saveUltrasound);
+$("#usForm").addEventListener("submit", e=>{ e.preventDefault(); saveUltrasound(); });
+
+/* ================= помощь при месячных: практика с таймером ================= */
+const PROGRAMS = {
+  massage:{name:"🤲 Массаж живота", steps:[
+    {t:"Подготовка", d:"Лягте на спину, подложите подушку под колени и согрейте ладони, потерев их друг о друга. Можно капнуть тёплое масло на живот.", s:40},
+    {t:"Круговой массаж", d:"Ладонью по часовой стрелке вокруг пупка — медленно, мягко, без сильного нажима. Представьте, как спазм отпускает.", s:60},
+    {t:"Поглаживания вниз", d:"Обеими руками сверху вниз, от рёбер к низу живота. На выдохе отпускайте напряжение.", s:45},
+    {t:"Точки внизу живота", d:"Круговыми движениями массируйте область на 4 см ниже пупка и бока внизу живота. Только приятные ощущения, без боли.", s:60},
+    {t:"Поясница", d:"Основанием ладоней или мягкими кулаками разогрейте поясницу и крестец круговыми движениями.", s:60},
+    {t:"Финал и дыхание", d:"Обе ладони на низ живота. Вдох на 4 счёта, спокойный выдох на 6. Живот тёплый и расслабленный.", s:45}
+  ]},
+  yoga:{name:"🧘 Упражнения от боли", steps:[
+    {t:"Поза ребёнка", d:"На коленях, лоб на пол или подушку, руки вытянуты вперёд. Дышите глубоко и медленно.", s:60},
+    {t:"Кошка–корова", d:"На четвереньках: вдох — прогнуть спину вниз, выдох — выгнуть дугой вверх. Медленно, в своём ритме.", s:50},
+    {t:"Сфинкс", d:"Лёжа на животе, опереться на предплечья и мягко приподнять грудь. Живот расслаблен, без сильного прогиба.", s:45},
+    {t:"Скручивание лёжа", d:"На спине согнуть колени и положить их вбок. Плечи остаются на полу. Сначала одна сторона, потом другая.", s:45},
+    {t:"Ноги на стену", d:"Лёжа на спине, ноги поднять на стену. Закрыть глаза, дышать спокойно.", s:60},
+    {t:"Отдых", d:"Лягте удобно, положите тёплую руку на живот. Просто полежите и подышите.", s:40}
+  ]},
+  breath:{name:"🫁 Дыхание от боли", steps:[
+    {t:"Устройтесь удобно", d:"Сядьте или лягте так, чтобы ничего не мешало. Одну руку положите на живот.", s:30},
+    {t:"Вдох на 4", d:"Медленно вдохните через нос на четыре счёта — живот под ладонью поднимается.", s:32},
+    {t:"Выдох на 6", d:"Спокойно выдыхајте через рот на шесть счётов — боль отпускает вместе с выдохом.", s:48},
+    {t:"Дыхание животом", d:"Продолжайте: вдох на 4, выдох на 6. Плечи опущены, лицо мягкое.", s:60},
+    {t:"Представьте тепло", d:"С каждым выдохом представляйте тёплую волну, которая уносит напряжение из живота.", s:45},
+    {t:"Финал", d:"Откройте глаза, потянитесь. Если боль осталась — сделайте ещё один круг или включите массаж.", s:30}
+  ]}
+};
+let practice = {key:"massage", idx:0, remain:40, running:false, timer:null};
+function prStepObj(){ return PROGRAMS[practice.key].steps[practice.idx]; }
+function renderPractice(){
+  const prog = PROGRAMS[practice.key]; const st = prog.steps[practice.idx];
+  const nm=$("#prProgName"), ti=$("#prTitle"), de=$("#prDesc"), tm=$("#prTime"), sp=$("#prStep"), tg=$("#prToggle");
+  if(!nm) return;
+  nm.textContent = prog.name;
+  ti.textContent = st.t;
+  de.textContent = st.d;
+  tm.textContent = fmtDur(practice.remain*1000);
+  sp.textContent = "Шаг " + (practice.idx+1) + " из " + prog.steps.length;
+  tg.textContent = practice.running? "⏸ Пауза" : "▶ Начать";
+  document.querySelectorAll("[data-program]").forEach(b=>b.classList.toggle("on", b.dataset.program===practice.key));
+}
+function practiceStopTimer(){ if(practice.timer){ clearInterval(practice.timer); practice.timer=null; } practice.running=false; }
+function practiceGo(i){
+  const len = PROGRAMS[practice.key].steps.length;
+  practice.idx = Math.max(0, Math.min(len-1, i));
+  practice.remain = prStepObj().s;
+  renderPractice();
+}
+function practiceTick(){
+  practice.remain--;
+  const len = PROGRAMS[practice.key].steps.length;
+  if(practice.remain<=0){
+    try{ if(navigator.vibrate) navigator.vibrate(150); }catch(e){}
+    if(practice.idx < len-1){ practiceGo(practice.idx+1); return; }
+    practiceStopTimer(); practiceGo(0);
+    toast("🎉 Практика завершена! Как самочувствие? 🌸");
+    return;
+  }
+  renderPractice();
+}
+function practiceToggleRun(){
+  if(practice.running){ practiceStopTimer(); renderPractice(); return; }
+  practice.running = true;
+  practice.timer = setInterval(practiceTick, 1000);
+  renderPractice();
+}
+document.querySelectorAll("[data-program]").forEach(b=>b.addEventListener("click",()=>{
+  practiceStopTimer();
+  practice.key = b.dataset.program; practice.idx = 0; practice.remain = prStepObj().s;
+  renderPractice();
+  toast("Выбрана программа: " + PROGRAMS[practice.key].name);
+}));
+$("#prToggle").addEventListener("click", practiceToggleRun);
+$("#prNext").addEventListener("click", ()=>practiceGo(practice.idx+1));
+$("#prPrev").addEventListener("click", ()=>practiceGo(practice.idx-1));
+
+/* ================= анкета беременности ================= */
+const PROFILE_FIELDS = ["momName","momSurname","momMiddle","age","partnerName","partnerSurname","babySurname","chosenName","gender","city","hospital","doctor","blood","rh","note"];
+const PROFILE_IDS = {momName:"#profMomName",momSurname:"#profMomSurname",momMiddle:"#profMomMiddle",age:"#profAge",partnerName:"#profPartnerName",partnerSurname:"#profPartnerSurname",babySurname:"#profBabySurname",chosenName:"#profChosenName",gender:"#profGender",city:"#profCity",hospital:"#profHospital",doctor:"#profDoctor",blood:"#profBlood",rh:"#profRh",note:"#profNote"};
+function renderProfile(){
+  const pr = S.profile||{};
+  PROFILE_FIELDS.forEach(f=>{
+    const el = $(PROFILE_IDS[f]);
+    if(el && document.activeElement!==el) el.value = pr[f] ?? "";
+  });
+  const pc = pregCalc();
+  const dueEl = $("#profDue");
+  if(dueEl) dueEl.textContent = pc? (pretty(pc.due) + " · сейчас " + pc.obstWeek + " нед. " + pc.obstDay + " дн.") : "появится после кнопки «Я беременна»";
+  const sum = $("#profSummary");
+  if(sum){
+    const fullName = [pr.momSurname, pr.momName, pr.momMiddle].filter(Boolean).join(" ");
+    if(fullName || pr.chosenName){
+      sum.innerHTML = `<div class="info-box baby" style="margin-bottom:12px">👩 <b>${escapeHtml(fullName||"—")}</b>${pr.partnerName?("<br>💑 Партнёр: <b>"+escapeHtml([pr.partnerSurname,pr.partnerName].filter(Boolean).join(" "))+"</b>"):""}${pr.chosenName?("<br>👶 Как назовёте малыша: <b>"+escapeHtml(pr.chosenName)+"</b>"):""}</div>`;
+    } else {
+      sum.innerHTML = `<div class="empty-msg" style="margin-bottom:12px">Анкета пока пустая — заполните поля ниже 🌸</div>`;
+    }
+  }
+}
+$("#profileSaveBtn").addEventListener("click", ()=>{
+  const out = Object.assign({}, S.profile||{});
+  PROFILE_FIELDS.forEach(f=>{ const el=$(PROFILE_IDS[f]); if(el) out[f]=el.value.trim(); });
+  S.profile = out; save(); renderProfile();
+  toast("💾 Анкета сохранена");
+});
+
+/* ================= игра: подбор имени ================= */
+const NAMES_RAW = [
+["Алиса","f","modern","благородная"],["Анна","f","classic","благодать и милость"],["Варвара","f","rare","чужестранка"],["Вера","f","classic","вера и верность"],["Виктория","f","classic","победа"],["Дарья","f","classic","защитница"],["Ева","f","classic","жизнь, дающая жизнь"],["Екатерина","f","classic","чистая"],["Елена","f","classic","светлая, солнечная"],["Злата","f","rare","золотая"],["Ирина","f","classic","мир и спокойствие"],["Кира","f","modern","госпожа, владычица"],["Ксения","f","classic","гостеприимная странница"],["Лада","f","gentle","милая и любимая"],["Лилия","f","gentle","цветок лилия"],["Любовь","f","classic","любовь"],["Майя","f","gentle","весенняя"],["Маргарита","f","rare","жемчужина"],["Мария","f","classic","желанная"],["Милана","f","modern","милая сердцу"],["Мира","f","gentle","мир и спокойствие"],["Мия","f","modern","желанная"],["Надежда","f","classic","надежда"],["Наталия","f","classic","родная"],["Нина","f","classic","сильная"],["Олеся","f","gentle","лесная защитница"],["Полина","f","modern","маленькая, скромная"],["Рада","f","rare","радостная"],["Снежана","f","gentle","снежная"],["Софья","f","classic","мудрость"],["Таисия","f","rare","преданная делу"],["Ульяна","f","rare","счастливая"],["Юлия","f","classic","солнечная, июльская"],["Яна","f","modern","лунная, благодатная"],["Агата","f","rare","добрая, хорошая"],["Дарина","f","gentle","дар, подарок судьбы"],
+["Александр","m","classic","защитник людей"],["Алексей","m","classic","защитник"],["Андрей","m","classic","мужественный и храбрый"],["Антон","m","classic","состязающийся, деятельный"],["Арсений","m","classic","мужественный"],["Артём","m","modern","здоровый и целый"],["Борис","m","rare","борец"],["Вадим","m","rare","энергичный"],["Валентин","m","rare","здоровый и сильный"],["Валерий","m","classic","здоровый, сильный"],["Василий","m","classic","царский"],["Виктор","m","classic","победитель"],["Виталий","m","classic","жизненный, живой"],["Владимир","m","classic","владеющий миром"],["Владислав","m","modern","владеющий славой"],["Вячеслав","m","classic","более славный"],["Геннадий","m","rare","благородный"],["Георгий","m","classic","земледелец"],["Глеб","m","rare","наследник"],["Григорий","m","classic","бдящий, бодрый"],["Даниил","m","classic","данный Богом"],["Денис","m","classic","весенний и плодородный"],["Дмитрий","m","classic","земледелец"],["Евгений","m","classic","благородный"],["Егор","m","modern","земледелец"],["Иван","m","classic","милость Божия"],["Игорь","m","rare","воитель и хранитель"],["Илья","m","classic","сила Божия"],["Кирилл","m","modern","господин, владыка"],["Константин","m","classic","постоянный и стойкий"],["Лев","m","gentle","лев, храбрый"],["Леонид","m","classic","подобный льву"],["Максим","m","classic","величайший"],["Матвей","m","classic","дар Божий"],["Михаил","m","classic","подобный Богу"],["Никита","m","classic","победитель"],["Николай","m","classic","победитель народов"],["Олег","m","rare","светлый, святой"],["Павел","m","classic","маленький"],["Пётр","m","classic","камень, скала"],["Роман","m","classic","крепкий римлянин"],["Руслан","m","modern","лев"],["Сергей","m","classic","уважаемый"],["Степан","m","classic","венок, корона"],["Тимофей","m","classic","почитающий Бога"],["Фёдор","m","classic","дар Божий"],["Филипп","m","classic","друг коней"],["Ярослав","m","classic","яркий и славный"],["Лука","m","rare","несущий свет"],["Мирон","m","rare","душистый и мирный"],["Савва","m","rare","мудрец"],["Тихон","m","rare","счастливый и спокойный"]
+];
+const NAMES = NAMES_RAW.map(a=>({n:a[0], g:a[1], style:a[2], mean:a[3]}));
+const STYLE_LABELS = {classic:"🌿 Классика", gentle:"🌸 Мягкое", modern:"✨ Современное", rare:"💎 Редкое"};
+let currentNameObj = null;
+function filteredNames(){
+  const g = $("#ngGender")? $("#ngGender").value : "any";
+  const st = $("#ngStyle")? $("#ngStyle").value : "any";
+  const letter = ($("#ngLetter")? $("#ngLetter").value.trim().toUpperCase() : "");
+  return NAMES.filter(nm =>
+    (g==="any" || nm.g===g) &&
+    (st==="any" || nm.style===st) &&
+    (!letter || nm.n.toUpperCase().startsWith(letter))
+  );
+}
+function pickRandomName(excludeName){
+  let pool = filteredNames();
+  if(excludeName && pool.length>1) pool = pool.filter(nm=>nm.n!==excludeName);
+  if(!pool.length) return null;
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function renderNameCard(nm){
+  const box = $("#ngCard"); if(!box) return;
+  if(!nm){
+    box.innerHTML = `<div style="font-size:34px">🎲</div><div class="hint" style="font-size:15px;margin-top:6px">По таким фильтрам имён не нашлось 😢<br>Попробуйте другой пол, стиль или букву.</div>`;
+    return;
+  }
+  const surname = ($("#ngSurname")? $("#ngSurname").value.trim():"") || (S.profile&&S.profile.babySurname) || (S.profile&&S.profile.partnerSurname) || "";
+  const patr = $("#ngPatronymic")? $("#ngPatronymic").value.trim() : "";
+  const full = [nm.n, surname, patr].filter(Boolean).join(" ");
+  box.innerHTML = `
+    <div style="font-size:15px;font-weight:800;color:var(--ink-soft)">${nm.g==="f"?"👧 Девочка":"👦 Мальчик"} · ${STYLE_LABELS[nm.style]||""}</div>
+    <div class="nbig">${escapeHtml(nm.n)}</div>
+    <div style="font-weight:700;color:var(--ink-soft);margin-top:4px">📖 ${escapeHtml(nm.mean)}</div>
+    ${full && full!==nm.n? `<div class="hint" style="margin:10px 0 0;font-size:15px">Как звучит полностью: <b style="color:var(--ink)">${escapeHtml(full)}</b></div>`:""}`;
+}
+function renderNameFavs(){
+  const box = $("#ngFavs"); if(!box) return;
+  const favs = S.nameFavorites||[];
+  if(!favs.length){ box.innerHTML = `<div class="empty-msg">Сердечек пока нет. Нажмите «❤️ Нравится» на имени, которое запало в душу.</div>`; return; }
+  box.innerHTML = favs.map(nmName=>{
+    const o = NAMES.find(x=>x.n===nmName);
+    const ico = o && o.g==="f"? "👧":"👦";
+    return `<span class="fav-chip">${ico} ${escapeHtml(nmName)}<button type="button" data-fav-pick="${escapeHtml(nmName)}">Выбрать для малыша</button><button type="button" class="x" data-fav-del="${escapeHtml(nmName)}">✕</button></span>`;
+  }).join("");
+  box.querySelectorAll("[data-fav-pick]").forEach(b=>b.addEventListener("click",()=>{
+    const o = NAMES.find(x=>x.n===b.dataset.favPick);
+    S.profile.chosenName = b.dataset.favPick;
+    if(o) S.profile.babyGender = o.g==="f"? "girl":"boy";
+    save(); renderProfile();
+    toast("🎉 Решено! Малыш будет: " + b.dataset.favPick + " 💗");
+  }));
+  box.querySelectorAll("[data-fav-del]").forEach(b=>b.addEventListener("click",()=>{
+    S.nameFavorites = (S.nameFavorites||[]).filter(x=>x!==b.dataset.favDel);
+    save(); renderNameFavs(); renderNames();
+  }));
+}
+function renderNames(){
+  if(!currentNameObj) currentNameObj = pickRandomName();
+  renderNameCard(currentNameObj);
+  renderNameFavs();
+}
+$("#ngNextBtn").addEventListener("click", ()=>{
+  currentNameObj = pickRandomName(currentNameObj? currentNameObj.n : null);
+  renderNameCard(currentNameObj);
+});
+$("#ngFavBtn").addEventListener("click", ()=>{
+  if(!currentNameObj){ toast("Сначала выберите имя 🎲"); return; }
+  if(!S.nameFavorites.includes(currentNameObj.n)){
+    S.nameFavorites.push(currentNameObj.n); save();
+    toast("❤️ " + currentNameObj.n + " — в избранном!");
+  } else toast("Это имя уже в сердечках ❤️");
+  renderNames();
+});
+$("#ngListBtn").addEventListener("click", ()=>{
+  const box = $("#ngList");
+  if(box.dataset.open==="1"){ box.innerHTML=""; delete box.dataset.open; $("#ngListBtn").textContent="📜 Показать список имён"; return; }
+  const pool = filteredNames();
+  box.dataset.open="1"; $("#ngListBtn").textContent="📜 Свернуть список";
+  box.innerHTML = pool.length? `<div class="chips" style="justify-content:center">${pool.slice(0,36).map(nm=>`<button type="button" class="chip" data-name-view="${escapeHtml(nm.n)}">${nm.g==="f"?"👧":"👦"} ${escapeHtml(nm.n)}</button>`).join("")}</div><p class="hint" style="text-align:center;margin:0">Всего по фильтру: ${pool.length}. Нажмите имя, чтобы посмотреть его.</p>`
+    : `<div class="empty-msg">По таким фильтрам ничего нет — ослабьте условия 🎲</div>`;
+  box.querySelectorAll("[data-name-view]").forEach(b=>b.addEventListener("click",()=>{
+    currentNameObj = NAMES.find(x=>x.n===b.dataset.nameView) || null;
+    renderNameCard(currentNameObj);
+    $("#ngCard").scrollIntoView({behavior:"smooth", block:"center"});
+  }));
+});
+["ngGender","ngStyle"].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener("change",()=>{ currentNameObj=pickRandomName(); renderNameCard(currentNameObj); }); });
+const ngLetterEl = document.getElementById("ngLetter");
+if(ngLetterEl) ngLetterEl.addEventListener("input", ()=>{ currentNameObj=pickRandomName(); renderNameCard(currentNameObj); });
+["ngSurname","ngPatronymic"].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener("input", ()=>renderNameCard(currentNameObj)); });
+
+/* ================= settings / reset ================= */
+function fillSelectNum(el, from, to, val){
+  let h=""; for(let i=from;i<=to;i++) h+=`<option value="${i}" ${i===val?"selected":""}>${i}</option>`;
+  el.innerHTML=h;
+}
+$("#cycleLen").addEventListener("change", e=>{ S.cycleLength=+e.target.value; save(); afterDataChange(); });
+$("#periodLen").addEventListener("change", e=>{ S.periodLength=+e.target.value; save(); afterDataChange(); });
+$("#resetBtn").addEventListener("click", function(){
+  if(this.dataset.armed){
+    S = emptyState();
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(err){}
+    previewWeek=null; editingPreg=false;
+    const t=new Date(); viewYM={y:t.getFullYear(),m:t.getMonth()};
+    initDefaults(); renderAll(); selectDate(todayISO()); applyMode("calendar");
+    delete this.dataset.armed; this.textContent="Очистить все данные";
+    toast("✨ Всё очищено — начинаем с чистого листа");
+  } else {
+    this.dataset.armed="1"; this.textContent="Точно очистить всё? Нажмите ещё раз";
+    setTimeout(()=>{ delete this.dataset.armed; this.textContent="Очистить все данные"; },4000);
+  }
+});
+function afterDataChange(){
+  save(); renderStats(); renderCalendar(); renderSelected(); renderPills(); renderSex(); renderPregnancy();
+}
+
+/* Enter в поле формы = нажатие главной кнопки формы (работает и в предпросмотре) */
+document.querySelectorAll("form").forEach(f=>{
+  f.addEventListener("keydown", e=>{
+    if(e.key==="Enter" && e.target.tagName==="INPUT"){
+      e.preventDefault();
+      const map = {pillForm:"pillAddBtn", sexForm:"sexSaveBtn", pregForm:"pregSubmitBtn", appForm:"appAddBtn", usForm:"usSaveBtn"};
+      const btn = map[f.id] ? document.getElementById(map[f.id]) : null;
+      if(btn) btn.click();
+    }
+  });
+});
+function storageAvailable(){
+  try{ const k="__nezhny_test"; localStorage.setItem(k,"1"); localStorage.removeItem(k); return true; }
+  catch(e){ return false; }
+}
+
+/* ================= init ================= */
+function initDefaults(){
+  fillSelectNum($("#cycleLen"), 21, 35, S.cycleLength);
+  fillSelectNum($("#periodLen"), 2, 10, S.periodLength);
+  fillSelectNum($("#pregCycle"), 21, 35, S.cycleLength);
+  const t = todayISO();
+  $("#sDate").value = S.selectedDate||t;
+  $("#usDate").value = t;
+  $("#appDate").value = t;
+  const maxD = t; $("#pregLmp").max=maxD; $("#pregConc").max=maxD;
+  if(!$("#pregLmp").value) $("#pregLmp").value = isoOf(addDays(new Date(),-30));
+  updateSexHint();
+}
+function renderAll(){
+  renderStats(); renderCalendar(); renderSelected(); renderPills(); renderSex(); renderPregnancy(); renderContractions(); renderUltrasound(); renderProfile(); renderPractice(); renderNames();
+}
+initDefaults();
+renderAll();
+applyMode();
+if(!storageAvailable()) $("#storageWarn").style.display="block";
+window.__appReady = true;
+$("#jsAlive").style.display="inline";
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ef6d1d3bf9db78',t:'MTc5ODExMzQyMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ef6d1d3bf9db78',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
